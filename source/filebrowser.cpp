@@ -23,6 +23,7 @@
 #include "utils/decompress.h"
 #include "fceuram.h"
 #include "fceustate.h"
+#include "favorites.h"
 #include "savemode.h"
 #include "widgets/GuiSaveBrowser.h"
 #include "patch.h"
@@ -608,14 +609,8 @@ static bool IsValidROM()
 
 			if(p != nullptr)
 			{
-				if (
-					strcasecmp(p, ".nes") == 0 ||
-					strcasecmp(p, ".fds") == 0 ||
-					strcasecmp(p, ".nsf") == 0 ||
-					strcasecmp(p, ".unf") == 0 ||
-					strcasecmp(p, ".nez") == 0 ||
-					strcasecmp(p, ".unif") == 0
-				)
+				// (a .gba is only accepted as a file of its own, above)
+				if (IsRomExtension(p + 1) && strcasecmp(p, ".gba") != 0)
 				{
 					if(zippedFilename) free(zippedFilename);
 					return true;
@@ -734,7 +729,10 @@ int BrowserLoadFile()
 	romLoaded = false;
 
 	int device;
-			
+
+	if(InFavoritesView())
+		return BrowserLoadFavorite();
+
 	if(!FindDevice(browser.dir, &device))
 	{
 		ErrorPrompt("Device not found!");
@@ -878,6 +876,7 @@ int AddDeviceListing()
 		i++;
 	}
 
+	i += AddFavoritesListingEntry(i);
 	return i;
 }
 
@@ -888,6 +887,10 @@ int AddDeviceListing()
  ***************************************************************************/
 int BrowserChangeFolder()
 {
+	int favResult;
+	if(FavoritesChangeFolder(&favResult))
+		return favResult;
+
 	if(inSz && browser.selIndex == 0) // inside a 7z, requesting to leave
 	{
 		CloseSzIfOpen();
@@ -952,6 +955,11 @@ int BrowserChangeFolder()
  ***************************************************************************/
 int OpenGameList()
 {
+	// the Favorites folder was open last time
+	int favResult;
+	if(OpenFavoritesIfRemembered(&favResult))
+		return favResult;
+
 	int device = EmuSettings.loadDevice;
 
 	// change current dir to roms directory

@@ -21,6 +21,7 @@
 #include "fileop.h"
 #include "menu/menu.h"
 #include "filebrowser.h"
+#include "favorites.h"
 #include "utils/decompress.h"
 #include "libgui/Gui.h"
 #include "widgets/GuiWidgets.h"
@@ -599,12 +600,12 @@ void CreateAppPath(char * origpath)
 	free(path);
 }
 
-static char *GetExt(char *file)
+static const char *GetExt(const char *file)
 {
 	if(!file)
 		return nullptr;
 
-	char *ext = strrchr(file,'.');
+	const char *ext = strrchr(file,'.');
 	if(ext != nullptr)
 	{
 		ext++;
@@ -613,6 +614,30 @@ static char *GetExt(char *file)
 			return nullptr;
 	}
 	return ext;
+}
+
+/****************************************************************************
+ * The file types of this emulator - the one place that lists them
+ ***************************************************************************/
+
+// ext: a file extension without the dot ("nes"). ROM formats only, no archives.
+bool IsRomExtension(const char * ext)
+{
+	return strcasecmp(ext, "nes") == 0 || strcasecmp(ext, "fds") == 0 ||
+	       strcasecmp(ext, "nsf") == 0 || strcasecmp(ext, "unf") == 0 ||
+	       strcasecmp(ext, "nez") == 0 || strcasecmp(ext, "unif") == 0 ||
+	       strcasecmp(ext, "gba") == 0;
+}
+
+// The files the game list shows: ROMs, and the archives that can hold one
+bool IsGameFileName(const char * filename)
+{
+	const char * ext = GetExt(filename);
+
+	if(ext == nullptr)
+		return false;
+
+	return IsRomExtension(ext) || strcasecmp(ext, "zip") == 0 || strcasecmp(ext, "7z") == 0;
 }
 
 void FindAndSelectLastLoadedFile () 
@@ -628,6 +653,13 @@ void FindAndSelectLastLoadedFile ()
 		}
 	}
 
+	SelectBrowserEntry(indexFound);
+}
+
+// Moves the selection (and the page) to entry indexFound - nothing moves if it is not > 0 - and
+// marks the selecting as done
+void SelectBrowserEntry(int indexFound)
+{
 	// move to this file
 	if(indexFound > 0)
 	{
@@ -654,7 +686,6 @@ static bool ParseDirEntries(int batchSize)
 	if(!dir)
 		return false;
 
-	char *ext;
 	struct dirent *entry = nullptr;
 	int isdir;
 	bool listFull = false;
@@ -684,20 +715,8 @@ static bool ParseDirEntries(int batchSize)
 			isdir = 0;
 
 		// don't show the file if it's not a valid ROM
-		if(parseFilter && !isdir)
-		{
-			ext = GetExt(entry->d_name);
-			
-			if(ext == nullptr)
-				continue;
-
-			if(	strcasecmp(ext, "nes") != 0 && strcasecmp(ext, "fds") != 0 &&
-				strcasecmp(ext, "nsf") != 0 && strcasecmp(ext, "unf") != 0 &&
-				strcasecmp(ext, "nez") != 0 && strcasecmp(ext, "unif") != 0 &&
-				strcasecmp(ext, "gba") != 0 &&
-				strcasecmp(ext, "zip") != 0 && strcasecmp(ext, "7z") != 0)
-				continue;
-		}
+		if(parseFilter && !isdir && !IsGameFileName(entry->d_name))
+			continue;
 
 		if(!AddBrowserEntry())
 		{
@@ -719,6 +738,10 @@ static bool ParseDirEntries(int batchSize)
 		else
 		{
 			StripExt(browserList[browser.numEntries+i].displayname, utf8Name); // hide file extension
+
+			// Remember once, here, whether the file is a favorite - the list only shows the flag
+			if(parseFilter)
+				browserList[browser.numEntries+i].favorite = IsFavoriteFile(browser.dir, entry->d_name) ? 1 : 0;
 		}
 		i++;
 	}
