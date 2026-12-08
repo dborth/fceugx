@@ -730,7 +730,7 @@ int BrowserLoadFile()
 
 	int device;
 
-	if(InFavoritesView())
+	if(InVirtualListView())
 		return BrowserLoadFavorite();
 
 	if(!FindDevice(browser.dir, &device))
@@ -810,6 +810,7 @@ int BrowserLoadFile()
 			ClearPlayingFrom(); // a new game does not start from the last game's snapshot
 
 			AutoLoadOnGameOpen();
+			RecordRecentLoad(); // (needs browser.dir and the selection, so before ResetBrowser())
 			ResetBrowser();
 		}
 	}
@@ -876,7 +877,6 @@ int AddDeviceListing()
 		i++;
 	}
 
-	i += AddFavoritesListingEntry(i);
 	return i;
 }
 
