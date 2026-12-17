@@ -52,7 +52,6 @@ bool NxEmulatorAudio::prepareVoice()
 {
 	LibnxAudioDriver * d = static_cast<LibnxAudioDriver *>(driver);
 
-	audrvVoiceDrop(d, voiceId);
 	if(!audrvVoiceInit(d, voiceId, 1, PcmFormat_Int16, 48000))
 		return false;
 

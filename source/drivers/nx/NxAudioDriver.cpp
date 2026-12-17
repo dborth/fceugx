@@ -123,7 +123,8 @@ void NxAudioDriver::shutdown()
 	if(driverOpen)
 	{
 		for(int i = 0; i <= kSfxVoices; i++)
-			audrvVoiceDrop(&driver, i);
+			if(driver.in_voices[i].is_used)
+				audrvVoiceDrop(&driver, i);
 		audrvUpdate(&driver);
 
 		if(poolId >= 0)
