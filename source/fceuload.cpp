@@ -63,19 +63,19 @@ int GCMemROM(int size)
 	EMUFILE_MEMFILE *fceumem = new EMUFILE_MEMFILE(nesrom, size);
 	fceufp->stream = fceumem;
 
-	romLoaded = iNESLoad(romFilename, fceufp, 1);
+	int loadResult = iNESLoad(romFilename, fceufp, 1);
 
-	if(!romLoaded)
+	if(loadResult == LOADER_INVALID_FORMAT)
 	{
-		romLoaded = UNIFLoad(romFilename, fceufp);
+		loadResult = UNIFLoad(romFilename, fceufp);
 	}
 
-	if(!romLoaded)
+	if(loadResult == LOADER_INVALID_FORMAT)
 	{
-		romLoaded = NSFLoad(romFilename, fceufp);
+		loadResult = NSFLoad(romFilename, fceufp);
 	}
 
-	if(!romLoaded)
+	if(loadResult == LOADER_INVALID_FORMAT)
 	{
 		// read FDS BIOS into FDSBIOS - should be 8192 bytes
 		if (FDSBIOS[1] == 0)
@@ -107,11 +107,13 @@ int GCMemROM(int size)
 		}
 		if (FDSBIOS[1] != 0)
 		{
-			romLoaded = FDSLoad(romFilename, fceufp);
+			loadResult = FDSLoad(romFilename, fceufp);
 		}
 	}
 
 	delete fceufp;
+
+	romLoaded = (loadResult == LOADER_OK);
 
 	if (romLoaded)
 	{
