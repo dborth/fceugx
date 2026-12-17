@@ -211,6 +211,11 @@ void WutEmulatorAudio::playSound(const int32_t* buffer, int count)
 	uint32_t pos = startPos;
 	uint32_t written = 0;
 	const int64_t lastPos = (int64_t)(count - 1) << 16;
+	// A rate correction leaves a fraction behind. Drop it once back at the neutral step,
+	// or every later sample is interpolated, which muffles the sound for good
+	if (step == STEP_NEUTRAL)
+		resamplePos = (resamplePos + 0x8000) & ~(int64_t)0xFFFF;
+
 	int64_t p = resamplePos;
 	bool full = false;
 

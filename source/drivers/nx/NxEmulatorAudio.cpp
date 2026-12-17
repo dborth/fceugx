@@ -44,10 +44,11 @@ void NxEmulatorAudio::init()
 	ready = prepareVoice();
 }
 
-// (Re)creates the voice, with the ring as one looping wave buffer, started and paused: it is
-// unpaused when enough is queued, and paused again if the queue runs dry. Pausing rather than
-// stopping keeps the play position, so the ring's read position is always the write position
-// less what is queued.
+// (Re)creates the voice, with the ring as one looping wave buffer, left paused: it is unpaused
+// when enough is queued, and paused again if the queue runs dry. Pausing rather than stopping
+// keeps the play position, so the ring's read position is always the write position less what
+// is queued. It must not play before then: nothing counts those samples, and the read position
+// would stay ahead of where we think it is until the voice is made again.
 bool NxEmulatorAudio::prepareVoice()
 {
 	LibnxAudioDriver * d = static_cast<LibnxAudioDriver *>(driver);
@@ -72,8 +73,8 @@ bool NxEmulatorAudio::prepareVoice()
 	if(!audrvVoiceAddWaveBuf(d, voiceId, &waveBuf))
 		return false;
 
+	// Not audrvVoiceStart(): that is audrvVoiceSetPaused(false)
 	audrvVoiceSetPaused(d, voiceId, true);
-	audrvVoiceStart(d, voiceId);
 
 	voiceRunning = false;
 	resyncPlayed = true;
@@ -193,7 +194,15 @@ void NxEmulatorAudio::playSound(const int32_t* buffer, int count)
 
 	MutexLock guard(*lock);
 
-	const uint64_t queued64 = (writtenTotal > playedTotal) ? (writtenTotal - playedTotal) : 0;
+	// audren got past the last sample written (it ran dry before the pause took effect):
+	// carry on writing from where it is now
+	if(playedTotal > writtenTotal)
+	{
+		writtenTotal = playedTotal;
+		writePos = (uint32_t)(playedTotal % RING_SAMPLES);
+	}
+
+	const uint64_t queued64 = writtenTotal - playedTotal;
 	const uint32_t queued = (queued64 > RING_SAMPLES) ? RING_SAMPLES : (uint32_t)queued64;
 	const uint32_t step = selectResampleStep(queued);
 
@@ -213,6 +222,11 @@ void NxEmulatorAudio::playSound(const int32_t* buffer, int count)
 	uint32_t written = 0;
 
 	const int64_t lastPos = (int64_t)(count - 1) << 16;
+	// A rate correction leaves a fraction behind. Drop it once back at the neutral step,
+	// or every later sample is interpolated, which muffles the sound for good
+	if(step == STEP_NEUTRAL)
+		resamplePos = (resamplePos + 0x8000) & ~(int64_t)0xFFFF;
+
 	int64_t p = resamplePos;
 	bool full = false;
 
