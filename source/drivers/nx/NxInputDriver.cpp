@@ -62,7 +62,8 @@ static uint32_t MapJoyConLeft(u64 buttons) {
 }
 
 // The right Joy-Con is turned a quarter turn clockwise (stick on the left again): its X is then on the
-// right, A at the bottom, Y on top and B on the left. SR is then on the left and SL on the right.
+// right, A at the bottom, Y on top and B on the left. SL is
+// on the left and SR on the right here too: the rail has them the other way round from the left one.
 static uint32_t MapJoyConRight(u64 buttons) {
 	uint32_t mask = INPUT_BTN_NONE;
 	if (buttons & HidNpadButton_X)       mask |= INPUT_BTN_A;
@@ -70,8 +71,8 @@ static uint32_t MapJoyConRight(u64 buttons) {
 	if (buttons & HidNpadButton_Y)       mask |= INPUT_BTN_X;
 	if (buttons & HidNpadButton_B)       mask |= INPUT_BTN_Y;
 	if (buttons & HidNpadButton_Plus)    mask |= INPUT_BTN_PLUS;
-	if (buttons & HidNpadButton_RightSR) mask |= INPUT_TRIGGER_L;
-	if (buttons & HidNpadButton_RightSL) mask |= INPUT_TRIGGER_R;
+	if (buttons & HidNpadButton_RightSL) mask |= INPUT_TRIGGER_L;
+	if (buttons & HidNpadButton_RightSR) mask |= INPUT_TRIGGER_R;
 	if (buttons & HidNpadButton_StickR)  mask |= INPUT_THUMB_L;
 	return mask;
 }
