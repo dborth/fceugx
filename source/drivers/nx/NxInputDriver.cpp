@@ -1,0 +1,312 @@
+/****************************************************************************
+ * Platform Abstraction Layer (Nintendo Switch driver)
+ * Daryl Borth 2026
+ * NxInputDriver.cpp
+ ***************************************************************************/
+#include "NxInputDriver.h"
+#include "../Platform.h"
+#include "../InputController.h"
+#include <cmath>
+#include <cstring>
+
+// The touch screen reports in the handheld panel's 1280x720 pixels
+static const float kTouchWidth = 1280.0f;
+static const float kTouchHeight = 720.0f;
+
+// libnx reports sticks as signed 16 bit
+static const float kStickMax = 32767.0f;
+
+static inline float clampf(float v, float lo, float hi) {
+	return (v < lo) ? lo : (v > hi) ? hi : v;
+}
+
+// A Pro Controller, a pair of Joy-Cons and the console's own controls in handheld mode all have the same buttons
+static uint32_t MapStandard(u64 buttons) {
+	uint32_t mask = INPUT_BTN_NONE;
+	if (buttons & HidNpadButton_A)      mask |= INPUT_BTN_A;
+	if (buttons & HidNpadButton_B)      mask |= INPUT_BTN_B;
+	if (buttons & HidNpadButton_X)      mask |= INPUT_BTN_X;
+	if (buttons & HidNpadButton_Y)      mask |= INPUT_BTN_Y;
+	if (buttons & HidNpadButton_Up)     mask |= INPUT_BTN_UP;
+	if (buttons & HidNpadButton_Down)   mask |= INPUT_BTN_DOWN;
+	if (buttons & HidNpadButton_Left)   mask |= INPUT_BTN_LEFT;
+	if (buttons & HidNpadButton_Right)  mask |= INPUT_BTN_RIGHT;
+	if (buttons & HidNpadButton_Plus)   mask |= INPUT_BTN_PLUS;
+	if (buttons & HidNpadButton_Minus)  mask |= INPUT_BTN_MINUS;
+	if (buttons & HidNpadButton_L)      mask |= INPUT_TRIGGER_L;
+	if (buttons & HidNpadButton_R)      mask |= INPUT_TRIGGER_R;
+	if (buttons & HidNpadButton_ZL)     mask |= INPUT_TRIGGER_ZL;
+	if (buttons & HidNpadButton_ZR)     mask |= INPUT_TRIGGER_ZR;
+	if (buttons & HidNpadButton_StickL) mask |= INPUT_THUMB_L;
+	if (buttons & HidNpadButton_StickR) mask |= INPUT_THUMB_R;
+	return mask;
+}
+
+// A single Joy-Con is held sideways, and its four buttons are named by where they are then: right is A,
+// bottom B, top X and left Y; SL and SR are L and R, again by position; the stick is the left stick.
+//
+// The left Joy-Con is turned a quarter turn counterclockwise (stick on the left, the D-pad buttons on
+// the right): its Down is then on the right, Left at the bottom, Right on top and Up on the left. SL is
+// then on the left and SR on the right.
+static uint32_t MapJoyConLeft(u64 buttons) {
+	uint32_t mask = INPUT_BTN_NONE;
+	if (buttons & HidNpadButton_Down)    mask |= INPUT_BTN_A;
+	if (buttons & HidNpadButton_Left)    mask |= INPUT_BTN_B;
+	if (buttons & HidNpadButton_Right)   mask |= INPUT_BTN_X;
+	if (buttons & HidNpadButton_Up)      mask |= INPUT_BTN_Y;
+	if (buttons & HidNpadButton_Minus)   mask |= INPUT_BTN_MINUS;
+	if (buttons & HidNpadButton_LeftSL)  mask |= INPUT_TRIGGER_L;
+	if (buttons & HidNpadButton_LeftSR)  mask |= INPUT_TRIGGER_R;
+	if (buttons & HidNpadButton_StickL)  mask |= INPUT_THUMB_L;
+	return mask;
+}
+
+// The right Joy-Con is turned a quarter turn clockwise (stick on the left again): its X is then on the
+// right, A at the bottom, Y on top and B on the left. SR is then on the left and SL on the right.
+static uint32_t MapJoyConRight(u64 buttons) {
+	uint32_t mask = INPUT_BTN_NONE;
+	if (buttons & HidNpadButton_X)       mask |= INPUT_BTN_A;
+	if (buttons & HidNpadButton_A)       mask |= INPUT_BTN_B;
+	if (buttons & HidNpadButton_Y)       mask |= INPUT_BTN_X;
+	if (buttons & HidNpadButton_B)       mask |= INPUT_BTN_Y;
+	if (buttons & HidNpadButton_Plus)    mask |= INPUT_BTN_PLUS;
+	if (buttons & HidNpadButton_RightSR) mask |= INPUT_TRIGGER_L;
+	if (buttons & HidNpadButton_RightSL) mask |= INPUT_TRIGGER_R;
+	if (buttons & HidNpadButton_StickR)  mask |= INPUT_THUMB_L;
+	return mask;
+}
+
+// The hardware profile a pad is reported as, from what is connected to it
+static uint32_t ProfileFor(const PadState& pad) {
+	if (padIsHandheld(&pad))
+		return INPUT_HW_SWITCH_JOYCONS;
+
+	const u32 style = padGetStyleSet(&pad);
+	if (style & HidNpadStyleTag_NpadJoyDual)
+		return INPUT_HW_SWITCH_JOYCONS;
+	if (style & HidNpadStyleTag_NpadJoyLeft)
+		return INPUT_HW_SWITCH_JOYCON_L;
+	if (style & HidNpadStyleTag_NpadJoyRight)
+		return INPUT_HW_SWITCH_JOYCON_R;
+	return INPUT_HW_SWITCH_PRO;
+}
+
+NxInputDriver::NxInputDriver()
+	: touchedPrev(false), touchReady(false)
+{
+	memset(pads, 0, sizeof(pads));
+	memset(vibHandles, 0, sizeof(vibHandles));
+	for (int i = 0; i < kChannels; i++) {
+		vibHandleCount[i] = 0;
+		vibStyle[i] = 0;
+		vibHandheld[i] = false;
+		vibLastOn[i] = false;
+		rumbleRequest[i] = false;
+		menuRumbleFrames[i] = 0;
+		menuRumbleGapFrames[i] = 0;
+	}
+}
+
+NxInputDriver::~NxInputDriver() {}
+
+void NxInputDriver::init() {
+	padConfigureInput(kChannels, HidNpadStyleSet_NpadStandard);
+
+	// Player 1 also takes the console's own controls in handheld mode
+	padInitialize(&pads[0], HidNpadIdType_No1, HidNpadIdType_Handheld);
+	padInitialize(&pads[1], HidNpadIdType_No2);
+	padInitialize(&pads[2], HidNpadIdType_No3);
+	padInitialize(&pads[3], HidNpadIdType_No4);
+
+	hidInitializeTouchScreen();
+	touchReady = true;
+
+	InitUserInputControllers();
+}
+
+void NxInputDriver::shutdown() {
+	stopAllRumble();
+}
+
+// The vibration handles depend on which kind of controller is in use, so they are made
+// again whenever that changes (a controller swapped, handheld mode entered)
+void NxInputDriver::refreshVibrationDevices(int channel) {
+	const PadState& pad = pads[channel];
+	const bool handheld = padIsHandheld(&pad);
+	const u32 style = padGetStyleSet(&pad);
+
+	if (vibStyle[channel] == style && vibHandheld[channel] == handheld && vibStyle[channel] != 0)
+		return;
+
+	vibStyle[channel] = style;
+	vibHandheld[channel] = handheld;
+	vibHandleCount[channel] = 0;
+
+	HidNpadIdType id = (HidNpadIdType)(HidNpadIdType_No1 + channel);
+	HidNpadStyleTag tag;
+	int count = 2;
+
+	if (handheld) {
+		id = HidNpadIdType_Handheld;
+		tag = HidNpadStyleTag_NpadHandheld;
+	} else if (style & HidNpadStyleTag_NpadFullKey) {
+		tag = HidNpadStyleTag_NpadFullKey;
+	} else if (style & HidNpadStyleTag_NpadJoyDual) {
+		tag = HidNpadStyleTag_NpadJoyDual;
+	} else if (style & HidNpadStyleTag_NpadJoyLeft) {
+		tag = HidNpadStyleTag_NpadJoyLeft;
+		count = 1;
+	} else if (style & HidNpadStyleTag_NpadJoyRight) {
+		tag = HidNpadStyleTag_NpadJoyRight;
+		count = 1;
+	} else {
+		return; // nothing connected, or a style without vibration
+	}
+
+	if (R_SUCCEEDED(hidInitializeVibrationDevices(vibHandles[channel], count, id, tag)))
+		vibHandleCount[channel] = count;
+}
+
+void NxInputDriver::sendVibration(int channel, bool on, float amplitude) {
+	if (vibHandleCount[channel] == 0 || (!on && !vibLastOn[channel]))
+		return;
+
+	HidVibrationValue value;
+	value.amp_low = on ? amplitude : 0.0f;
+	value.freq_low = 160.0f;
+	value.amp_high = on ? amplitude : 0.0f;
+	value.freq_high = 320.0f;
+
+	HidVibrationValue values[kMaxHandles] = { value, value };
+	hidSendVibrationValues(vibHandles[channel], values, vibHandleCount[channel]);
+	vibLastOn[channel] = on;
+}
+
+void NxInputDriver::setRumble(int channel, bool rumble) {
+	if (channel >= 0 && channel < kChannels && rumble)
+		rumbleRequest[channel] = true;
+}
+
+void NxInputDriver::stopAllRumble() {
+	for (int i = 0; i < kChannels; i++) {
+		rumbleRequest[i] = false;
+		menuRumbleFrames[i] = 0;
+		menuRumbleGapFrames[i] = 0;
+		vibLastOn[i] = true; // forces the stop to be sent even if we think it is already off
+		sendVibration(i, false, 0.0f);
+	}
+}
+
+void NxInputDriver::update() {
+	const float screenWidth = (float)platform->getVideo()->getScreenWidth();
+	const float screenHeight = (float)platform->getVideo()->getScreenHeight();
+	const float deltaTime = platform->getVideo()->getDeltaTime();
+
+	// Touch is read once and belongs to channel 0
+	bool touching = false;
+	float touchX = 0.0f, touchY = 0.0f;
+	if (touchReady) {
+		HidTouchScreenState touch = {};
+		if (hidGetTouchScreenStates(&touch, 1) > 0 && touch.count > 0) {
+			touching = true;
+			touchX = clampf(touch.touches[0].x / kTouchWidth, 0.0f, 1.0f) * screenWidth;
+			touchY = clampf(touch.touches[0].y / kTouchHeight, 0.0f, 1.0f) * screenHeight;
+		}
+	}
+
+	for (int i = 0; i < kChannels; i++) {
+		PadState& pad = pads[i];
+		padUpdate(&pad);
+
+		InputPadData padData;
+
+		if (padIsConnected(&pad)) {
+			const uint32_t hw = ProfileFor(pad);
+			uint32_t (*map)(u64) = MapStandard;
+			if (hw == INPUT_HW_SWITCH_JOYCON_L) map = MapJoyConLeft;
+			else if (hw == INPUT_HW_SWITCH_JOYCON_R) map = MapJoyConRight;
+
+			padData.hw_connected[hw] = true;
+			padData.hw_buttons_d[hw] = map(padGetButtonsDown(&pad));
+			padData.hw_buttons_h[hw] = map(padGetButtons(&pad));
+			padData.hw_buttons_r[hw] = map(padGetButtonsUp(&pad));
+
+			const HidAnalogStickState left = padGetStickPos(&pad, 0);
+			const HidAnalogStickState right = padGetStickPos(&pad, 1);
+			const float lx = clampf(left.x / kStickMax, -1.0f, 1.0f), ly = clampf(left.y / kStickMax, -1.0f, 1.0f);
+			const float rx = clampf(right.x / kStickMax, -1.0f, 1.0f), ry = clampf(right.y / kStickMax, -1.0f, 1.0f);
+
+			if (hw == INPUT_HW_SWITCH_JOYCON_L || hw == INPUT_HW_SWITCH_JOYCON_R) {
+				// The one stick, as the left stick, turned with the controller: a quarter turn
+				// counterclockwise (left Joy-Con) or clockwise (right Joy-Con)
+				const bool isLeft = (hw == INPUT_HW_SWITCH_JOYCON_L);
+				const float sx = isLeft ? lx : rx, sy = isLeft ? ly : ry;
+				padData.hw_stickX[hw] = isLeft ? -sy : sy;
+				padData.hw_stickY[hw] = isLeft ? sx : -sx;
+			} else {
+				padData.hw_stickX[hw] = lx;
+				padData.hw_stickY[hw] = ly;
+				padData.hw_substickX[hw] = rx;
+				padData.hw_substickY[hw] = ry;
+			}
+		}
+
+		controller[i]->setSideways(false);
+
+		// Merge the aggregate state
+		for (uint32_t hw = 0; hw < INPUT_HW_MAX; hw++) {
+			if (!padData.hw_connected[hw]) continue;
+			padData.buttons_d |= padData.hw_buttons_d[hw];
+			padData.buttons_h |= padData.hw_buttons_h[hw];
+			padData.buttons_r |= padData.hw_buttons_r[hw];
+			if (std::abs(padData.hw_stickX[hw]) > std::abs(padData.stickX))          padData.stickX = padData.hw_stickX[hw];
+			if (std::abs(padData.hw_stickY[hw]) > std::abs(padData.stickY))          padData.stickY = padData.hw_stickY[hw];
+			if (std::abs(padData.hw_substickX[hw]) > std::abs(padData.substickX))    padData.substickX = padData.hw_substickX[hw];
+			if (std::abs(padData.hw_substickY[hw]) > std::abs(padData.substickY))    padData.substickY = padData.hw_substickY[hw];
+		}
+
+		// Touch belongs to channel 0 and stays out of the hardware profiles: it drives the UI like a pointer
+		// click (touch down, held and up synthesize the primary button) and is nothing a game can map
+		if (i == 0) {
+			if (touching) {
+				padData.validPointer = true;
+				padData.isTouch = true;
+				padData.cursor_x = touchX;
+				padData.cursor_y = touchY;
+				padData.buttons_h |= INPUT_BTN_A;
+				if (!touchedPrev)
+					padData.buttons_d |= INPUT_BTN_A;
+			} else if (touchedPrev) {
+				padData.buttons_r |= INPUT_BTN_A;
+			}
+			touchedPrev = touching;
+		}
+
+		controller[i]->update(padData, deltaTime);
+
+
+		// Menu (hover) rumble: a short tick with an enforced silent gap afterward
+		static constexpr int kMenuRumbleOnFrames = 2;   // ~33ms motor-on burst
+		static constexpr int kMenuRumbleGapFrames = 6;  // ~100ms enforced silence after a tick
+
+		if (rumbleRequest[i]) {
+			rumbleRequest[i] = false;
+			if (menuRumbleFrames[i] == 0 && menuRumbleGapFrames[i] == 0)
+				menuRumbleFrames[i] = kMenuRumbleOnFrames;
+		}
+
+		const bool menuWantRumble = menuRumbleFrames[i] > 0;
+		if (menuRumbleFrames[i] > 0) {
+			menuRumbleFrames[i]--;
+			if (menuRumbleFrames[i] == 0) menuRumbleGapFrames[i] = kMenuRumbleGapFrames;
+		} else if (menuRumbleGapFrames[i] > 0) {
+			menuRumbleGapFrames[i]--;
+		}
+
+		// A light tap for menu ticks
+		const bool motorOn = menuWantRumble && isRumbleEnabled();
+
+		refreshVibrationDevices(i);
+		sendVibration(i, motorOn, 0.4f);
+	}
+}

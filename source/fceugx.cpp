@@ -51,7 +51,12 @@ static WiiPlatform platformInstance;
 #include "drivers/wut/WutPlatform.h"
 static WutPlatform platformInstance;
 #endif
+#ifdef __SWITCH__
+Platform* NxGetPlatform(); // drivers/nx/NxPlatform.cpp
+Platform* platform = NxGetPlatform();
+#else
 Platform* platform = &platformInstance;
+#endif
 
 AppRequest appRequest = AppRequest::NONE;
 
@@ -71,7 +76,7 @@ static void SaveAppDataBeforeRelease();
  * This is where it all happens!
  ***************************************************************************/
 
-#ifdef HW_RVL
+#if defined(HW_RVL) || defined(__SWITCH__)
 int main(int argc, char *argv[])
 #else
 int main(int, char *[])
@@ -80,7 +85,7 @@ int main(int, char *[])
 	PlatformConfig platformConfig;
 	platformConfig.canvasWidth = 640;
 	platformConfig.canvasHeight = 480;
-#ifdef __WIIU__
+#if defined(__WIIU__) || defined(__SWITCH__)
 	platformConfig.assetScaleX = 3.0f;
 	platformConfig.assetScaleY = 2.25f;
 #endif
@@ -98,7 +103,7 @@ int main(int, char *[])
 	ApplySettings();
 	platform->getVideo()->startMenuVideo();
 	
-	#ifdef HW_RVL
+	#if defined(HW_RVL) || defined(__SWITCH__)
 	// store path app was loaded from
 	if(argc > 0 && argv[0] != nullptr)
 		CreateAppPath(argv[0]);

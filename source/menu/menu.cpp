@@ -72,6 +72,9 @@
 #include "drivers/wut/WutInputDriver.h"
 #include "drivers/wut/WutUpscaleFilters.h"
 #endif
+#ifdef __SWITCH__
+#include "drivers/nx/NxUpscaleFilters.h"
+#endif
 
 #define THREAD_SLEEP 100
 
@@ -4356,12 +4359,16 @@ static void ResetText()
 static void GetFontFilePath(char *filepath, size_t size, const char *fontName)
 {
 	snprintf(filepath, size, "%s/%s", appPath, fontName);
-#ifdef __WIIU__
+#if defined(__WIIU__) || defined(__SWITCH__)
 	struct stat st;
 	if(appPath[0] != 0 && stat(filepath, &st) == 0)
 		return;
 
+#ifdef __SWITCH__
+	static const char * const folders[] = { "switch/" APPFOLDER, APPFOLDER };
+#else
 	static const char * const folders[] = { "wiiu/apps/" APPFOLDER, APPFOLDER };
+#endif
 
 	for(const char * folder : folders)
 	{

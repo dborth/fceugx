@@ -15,6 +15,7 @@ FCE Ultra GX is homebrew — it isn't signed by Nintendo, so your console needs 
   - [Wii](#wii)
   - [GameCube](#gamecube)
   - [Wii U](#wii-u)
+  - [Switch](#switch)
 - [Autoboot (Wii)](#autoboot-wii)
 - [A Game in Its Own App (Wii U)](#a-game-in-its-own-app-wii-u)
 - [Initial Setup](#initial-setup)
@@ -57,6 +58,7 @@ Every push builds automatically. Grab the latest continuous-integration build:
 | Wii / vWii                  | [![Build Status][Build]][Actions]  | [![Download][Download]][fceugx-wii]         |
 | GameCube                    | [![Build Status][Build]][Actions]  | [![Download][Download]][fceugx-gamecube]    |
 | Wii U                       | [![Build Status][Build]][Actions]  | [![Download][Download]][fceugx-wiiu]        |
+| Switch                      | [![Build Status][Build]][Actions]  | [![Download][Download]][fceugx-switch]      |
 
 [Actions]: https://github.com/dborth/fceugx/actions/workflows/build.yml
 [Build]: https://github.com/dborth/fceugx/actions/workflows/build.yml/badge.svg
@@ -64,6 +66,7 @@ Every push builds automatically. Grab the latest continuous-integration build:
 [fceugx-wii]: https://github.com/dborth/fceugx/releases/download/Pre-release/FCEUltraGX-Wii.zip
 [fceugx-gamecube]: https://github.com/dborth/fceugx/releases/download/Pre-release/FCEUltraGX-GameCube.zip
 [fceugx-wiiu]: https://github.com/dborth/fceugx/releases/download/Pre-release/FCEUltraGX-WiiU.zip
+[fceugx-switch]: https://github.com/dborth/fceugx/releases/download/Pre-release/FCEUltraGX-Switch.zip
 
 > The Wii build also runs unmodified in **vWii** (the Wii U's built-in Wii-compatibility mode), including via Virtual Console-style injection. The Wii U build is a separate, **native** Wii U (Aroma) application — see [Wii U](#wii-u) below for how the three options compare.
 
@@ -236,6 +239,21 @@ At a high level:
 Consult the injector's own documentation/thread for anything version-specific — like forwarder tooling, this is third-party software this README doesn't track closely.
 
 ---
+
+### Switch
+
+A native Switch build, run as a homebrew application from the Homebrew Menu (with Atmosphere). It is a **preview**: the menus, sound, storage and the picture work, but it is new and has had little testing on real hardware.
+
+1. Download `FCEUltraGX-Switch.zip` (above) and copy its `switch/` folder to the root of your SD card. This puts `fceugx.nro` in `switch/fceugx/`.
+2. Put your games where every other version looks for them: the `fceugx/` folder at the root of the SD card (see [All Platforms: SD Card & Folder Layout](#all-platforms-sd-card--folder-layout)).
+3. Start **FCE Ultra GX** from the Homebrew Menu. Open the Homebrew Menu by holding **R** while starting a game ("title takeover") rather than from the Album, which gives applications far less memory.
+
+What to know:
+
+- **Controllers.** The Pro Controller, a pair of Joy-Con and handheld mode each have their own button mapping, and so does a single Joy-Con held sideways, where its four buttons are named by where they are (right is A, bottom is B, top is X, left is Y), SL and SR are L and R, and the stick moves. The touch screen works in the menus.
+- **Pressing HOME** saves, then pauses the emulator until you return. The Switch does not hand HOME to the application, so it cannot be used as an in-game button.
+- **Not there yet:** upscaling filters and scanlines (the picture is drawn with the plain point or bilinear sampling of **Video**), controller battery levels, and a game packed into its own app.
+- **Storage:** the SD card, up to three USB drives (FAT32 and exFAT) and SMB network shares.
 
 ## Autoboot (Wii)
 

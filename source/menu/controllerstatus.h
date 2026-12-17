@@ -105,6 +105,16 @@ class ControllerStatus
 			{
 				const InputPadData& pad = controller[i]->getPadData();
 				Kind kind = NONE;
+				bool batteryKnown = true;
+#ifdef __SWITCH__
+				// The Pro Controller's icon stands for every Switch controller; their batteries are not read yet
+				if(pad.hw_connected[INPUT_HW_SWITCH_PRO] || pad.hw_connected[INPUT_HW_SWITCH_JOYCONS] || pad.hw_connected[INPUT_HW_SWITCH_JOYCON_L] || pad.hw_connected[INPUT_HW_SWITCH_JOYCON_R])
+				{
+					kind = PRO;
+					batteryKnown = false;
+				}
+				else
+#endif
 				if(pad.hw_connected[INPUT_HW_WUPC]) kind = PRO;
 				else if(pad.hw_connected[INPUT_HW_CLASSIC]) kind = CLASSIC;
 				else if(pad.hw_connected[INPUT_HW_NUNCHUK]) kind = NUNCHUK;
@@ -112,7 +122,7 @@ class ControllerStatus
 				else if(pad.hw_connected[INPUT_HW_GAMECUBE]) kind = GAMECUBE;
 
 				// Every Wiimote-based controller reports the battery of the Wiimote it rides on
-				bool hasBattery = (kind != NONE && kind != GAMECUBE);
+				bool hasBattery = (kind != NONE && kind != GAMECUBE && batteryKnown);
 				apply(*badge[b++], kind, hasBattery ? Segments(pad.hw_battery_level[INPUT_HW_WIIMOTE]) : -1, false);
 			}
 		}

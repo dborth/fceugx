@@ -141,6 +141,76 @@ void ResetControls(int consoleCtrl, int hardwareProfile)
 		btnmap[CTRL_PAD][INPUT_HW_DRC][i++] = INPUT_TRIGGER_L;
 	}
 
+	/*** Switch Pro Controller Padmap ***/
+	if(consoleCtrl == -1 || (consoleCtrl == CTRL_PAD && hardwareProfile == INPUT_HW_SWITCH_PRO))
+	{
+		i=0;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_Y;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_B;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_X;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_A;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_MINUS;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_PLUS;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_UP;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_DOWN;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_LEFT;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_PRO][i++] = INPUT_BTN_RIGHT;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_PRO][i++] = INPUT_TRIGGER_L;
+	}
+
+	/*** Switch Joy-Cons (pair or handheld) Padmap ***/
+	if(consoleCtrl == -1 || (consoleCtrl == CTRL_PAD && hardwareProfile == INPUT_HW_SWITCH_JOYCONS))
+	{
+		i=0;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_Y;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_B;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_X;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_A;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_MINUS;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_PLUS;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_UP;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_DOWN;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_LEFT;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_BTN_RIGHT;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_TRIGGER_L;
+	}
+
+	// A single Joy-Con has no D-pad to speak of: its stick moves, and SL/SR take the Select/Start the other half would have
+
+	/*** Switch left Joy-Con Padmap (sideways) ***/
+	if(consoleCtrl == -1 || (consoleCtrl == CTRL_PAD && hardwareProfile == INPUT_HW_SWITCH_JOYCON_L))
+	{
+		i=0;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_Y;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_B;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_X;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_A;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_MINUS;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_TRIGGER_R;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = 0;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = 0;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = 0;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = 0;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_TRIGGER_L;
+	}
+
+	/*** Switch right Joy-Con Padmap (sideways) ***/
+	if(consoleCtrl == -1 || (consoleCtrl == CTRL_PAD && hardwareProfile == INPUT_HW_SWITCH_JOYCON_R))
+	{
+		i=0;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_Y;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_B;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_X;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_A;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_TRIGGER_R;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_PLUS;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = 0;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = 0;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = 0;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = 0;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_TRIGGER_L;
+	}
+
 	/*** Nunchuk + Wiimote Padmap ***/
 	if(consoleCtrl == -1 || (consoleCtrl == CTRL_PAD && hardwareProfile == INPUT_HW_NUNCHUK))
 	{

@@ -63,6 +63,10 @@ const ControllerLayout& MappingLayout(int hw, bool sideways)
 		case INPUT_HW_CLASSIC: return ClassicControllerLayout();
 		case INPUT_HW_WUPC: return WiiUProControllerLayout();
 		case INPUT_HW_DRC: return GamePadControllerLayout();
+		case INPUT_HW_SWITCH_PRO: return SwitchProControllerLayout();
+		case INPUT_HW_SWITCH_JOYCONS: return SwitchJoyConsControllerLayout();
+		case INPUT_HW_SWITCH_JOYCON_L: return SwitchJoyConLeftControllerLayout();
+		case INPUT_HW_SWITCH_JOYCON_R: return SwitchJoyConRightControllerLayout();
 		default: break;
 	}
 	return GameCubeControllerLayout();

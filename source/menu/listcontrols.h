@@ -180,6 +180,10 @@ inline ListPad ListPadFor(const InputPadData& pad, int hardware, bool sideways)
 		case INPUT_HW_CLASSIC:
 		case INPUT_HW_WUPC:
 		case INPUT_HW_DRC:
+		case INPUT_HW_SWITCH_PRO:
+		case INPUT_HW_SWITCH_JOYCONS:
+		case INPUT_HW_SWITCH_JOYCON_L:
+		case INPUT_HW_SWITCH_JOYCON_R:
 			return ListPad::FULL;
 		default:
 			return ListPad::NONE;

@@ -22,6 +22,10 @@
 #include <gx2/display.h>
 #include "drivers/wut/WutUpscaleFilters.h"
 #endif
+#ifdef __SWITCH__
+#include "drivers/nx/NxSystem.h"
+#include "drivers/nx/NxUpscaleFilters.h"
+#endif
 
 #include "fceugx.h"
 #include "filelist.h"
@@ -121,7 +125,7 @@ static const CtrlMapKind ctrlMapKinds[] =
 // indexed by GuiHardwareProfile; the description is ctrlrName[hw]
 static const char * const ctrlMapHardwareKeys[] =
 {
-	"gcpad", "wiimote", "nunchuk", "classic", "wupc", "wiidrc"
+	"gcpad", "wiimote", "nunchuk", "classic", "wupc", "wiidrc", "switchpro", "joycons", "joyconl", "joyconr"
 };
 static_assert(sizeof(ctrlMapHardwareKeys) / sizeof(ctrlMapHardwareKeys[0]) == INPUT_HW_MAX, "ctrlMapHardwareKeys needs one entry per GuiHardwareProfile");
 
@@ -491,7 +495,7 @@ void FixInvalidSettings()
 		EmuSettings.videoAspectRatioCorrection = VIDEO_ASPECT_RATIO_CORRECTION_NONE;
 	if(!(EmuSettings.videoMode >= VIDEOMODE_AUTO && EmuSettings.videoMode < VIDEOMODE_LENGTH))
 		EmuSettings.videoMode = VIDEOMODE_AUTO;
-#if defined(HW_RVL) || defined(HW_DOL) || defined(__WIIU__)
+#if defined(HW_RVL) || defined(HW_DOL) || defined(__WIIU__) || defined(__SWITCH__)
 	if(!(EmuSettings.videoUpscalingFilter >= UPSCALE_NONE && EmuSettings.videoUpscalingFilter < NUM_UPSCALE_FILTERS))
 		EmuSettings.videoUpscalingFilter = UPSCALE_NONE;
 #endif
@@ -548,6 +552,29 @@ static int GetWiiUSystemLanguage()
 }
 #endif
 
+#ifdef __SWITCH__
+static int GetSwitchSystemLanguage()
+{
+	// libnx's SetLanguage numbers, see NxSystem.h
+	switch(NxGetSystemLanguage())
+	{
+		case 0: return LANG_JAPANESE;
+		case 1: case 12: return LANG_ENGLISH;
+		case 2: case 13: return LANG_FRENCH;
+		case 3: return LANG_GERMAN;
+		case 4: return LANG_ITALIAN;
+		case 5: case 14: return LANG_SPANISH;
+		case 6: case 15: return LANG_SIMP_CHINESE;
+		case 7: return LANG_KOREAN;
+		case 8: return LANG_DUTCH;
+		case 9: return LANG_PORTUGUESE;
+		case 17: return LANG_BRAZILIAN_PORTUGUESE;
+		case 11: case 16: return LANG_SIMP_CHINESE; // traditional: not supported
+		default: return LANG_ENGLISH;
+	}
+}
+#endif
+
 void DefaultSettings()
 {
 	memset (&EmuSettings, 0, sizeof (EmuSettings));
@@ -559,7 +586,7 @@ void DefaultSettings()
 	EmuSettings.videoBilinearFilter = false;
 	EmuSettings.videoHardwareSoften = VIDEO_HW_SOFTEN_SHARP;
 	EmuSettings.videoScanlines = false;
-#if defined(HW_RVL) || defined(HW_DOL)
+#if defined(HW_RVL) || defined(HW_DOL) || defined(__SWITCH__)
 	EmuSettings.videoUpscalingFilter = UPSCALE_NONE;
 #elif defined(__WIIU__)
 	EmuSettings.videoUpscalingFilter = UPSCALE_SHARP_BILINEAR;
@@ -579,6 +606,9 @@ void DefaultSettings()
 		EmuSettings.videoAspectRatioCorrection = VIDEO_ASPECT_RATIO_CORRECTION_16_9;
 	else
 		EmuSettings.videoAspectRatioCorrection = VIDEO_ASPECT_RATIO_CORRECTION_NONE;
+#elif defined(__SWITCH__)
+	// The picture is always shown on a 16:9 screen
+	EmuSettings.videoAspectRatioCorrection = VIDEO_ASPECT_RATIO_CORRECTION_16_9;
 #endif
 
 	EmuSettings.timing = TIMING_AUTOMATIC;
@@ -609,6 +639,8 @@ void DefaultSettings()
 	EmuSettings.language = SYS_GetLanguage() + LANG_ENGLISH;
 #elif defined(__WIIU__)
 	EmuSettings.language = GetWiiUSystemLanguage();
+#elif defined(__SWITCH__)
+	EmuSettings.language = GetSwitchSystemLanguage();
 #else
 	EmuSettings.language = LANG_ENGLISH;
 #endif
@@ -686,6 +718,8 @@ static int GetPrefsSubfolderCandidates(int device, const char * outFolders[2])
 
 #ifdef __WIIU__
 	outFolders[0] = "wiiu/apps/" APPFOLDER;
+#elif defined(__SWITCH__)
+	outFolders[0] = "switch/" APPFOLDER;
 #else
 	outFolders[0] = "apps/" APPFOLDER;
 #endif
