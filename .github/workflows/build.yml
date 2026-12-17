@@ -41,7 +41,6 @@ jobs:
         if [ -f "$DEVKITPRO/libnx/switch_rules" ] && \
            [ -x "$DEVKITPRO/portlibs/switch/bin/aarch64-none-elf-pkg-config" ] && \
            [ -f "$DEVKITPRO/portlibs/switch/lib/libvorbisidec.a" ] && \
-           [ -f "$DEVKITPRO/portlibs/switch/lib/libmxml.a" ] && \
            [ -f "$DEVKITPRO/portlibs/switch/lib/libpng.a" ] && \
            [ -f "$DEVKITPRO/portlibs/switch/lib/libfreetype.a" ]; then
           echo "Switch toolchain and portlibs already present in the image"
@@ -56,6 +55,11 @@ jobs:
         echo "DEVKITA64=$DEVKITPRO/devkitA64" >> "$GITHUB_ENV"
         echo "$DEVKITPRO/devkitA64/bin" >> "$GITHUB_PATH"
         echo "$DEVKITPRO/tools/bin" >> "$GITHUB_PATH"
+
+    # devkitPro has no switch-mxml package (only ppc-mxml), so build it from source
+    - name: Build and install mxml
+      if: ${{ matrix.image == 'Switch' }}
+      run: bash .github/scripts/build-mxml-switch.sh
 
     - name: Build and install libusbhsfs
       if: ${{ matrix.image == 'Switch' }}
