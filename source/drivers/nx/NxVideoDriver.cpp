@@ -165,7 +165,8 @@ void NxVideoDriver::createShaders()
 	for(const Blob & b : blobs)
 		total += AlignUp(b.size, DK_SHADER_CODE_ALIGNMENT);
 
-	codeMem = dk::MemBlockMaker{device, AlignUp(total, DK_MEMBLOCK_ALIGNMENT)}
+	// A GPU hardware bug makes the end of a code block unusable for shaders, so leave it empty
+	codeMem = dk::MemBlockMaker{device, AlignUp(total + DK_SHADER_CODE_UNUSABLE_SIZE, DK_MEMBLOCK_ALIGNMENT)}
 		.setFlags(DkMemBlockFlags_CpuUncached | DkMemBlockFlags_GpuCached | DkMemBlockFlags_Code).create();
 
 	uint32_t offset = 0;
