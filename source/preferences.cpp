@@ -716,10 +716,13 @@ static int GetPrefsSubfolderCandidates(int device, const char * outFolders[2])
 		return 1;
 	}
 
+#ifdef __SWITCH__
+	outFolders[0] = APPFOLDER;
+	return 1;
+#endif
+
 #ifdef __WIIU__
 	outFolders[0] = "wiiu/apps/" APPFOLDER;
-#elif defined(__SWITCH__)
-	outFolders[0] = "switch/" APPFOLDER;
 #else
 	outFolders[0] = "apps/" APPFOLDER;
 #endif

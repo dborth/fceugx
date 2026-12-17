@@ -76,7 +76,7 @@ static void SaveAppDataBeforeRelease();
  * This is where it all happens!
  ***************************************************************************/
 
-#if defined(HW_RVL) || defined(__SWITCH__)
+#ifdef HW_RVL
 int main(int argc, char *argv[])
 #else
 int main(int, char *[])
@@ -103,10 +103,13 @@ int main(int, char *[])
 	ApplySettings();
 	platform->getVideo()->startMenuVideo();
 	
-	#if defined(HW_RVL) || defined(__SWITCH__)
+	#ifdef HW_RVL
 	// store path app was loaded from
 	if(argc > 0 && argv[0] != nullptr)
 		CreateAppPath(argv[0]);
+	#elif defined(__SWITCH__)
+	if(platform->getFileSystem()->getPath(appPath, sizeof(appPath), DEVICE_SD, APPFOLDER))
+		CreateDirectory(appPath);
 	#endif
 
 	savebuffer = (unsigned char *)memalign(FILE_BUFFER_ALIGN,SAVEBUFFERSIZE);

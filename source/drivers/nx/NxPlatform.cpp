@@ -5,6 +5,7 @@
  ***************************************************************************/
 #include <stdlib.h>
 #include <stdio.h>
+#include <sys/stat.h>
 #include "NxPlatform.h"
 
 // The one Platform. A function, so that app code can reach it without including NxPlatform.h and so libnx:
@@ -90,7 +91,12 @@ void NxPlatform::init(const PlatformConfig& config)
 	static const int deviceCandidates[] = { DEVICE_SD };
 	const char * mountPath = FindFirstMountedPath(this->fileSystemDriver, deviceCandidates, 1);
 	if(mountPath[0] != '\0')
-		snprintf(logConfig.filePath, sizeof(logConfig.filePath), "%sdebug.log", mountPath);
+	{
+		// in the app's own folder, never one that other apps share
+		snprintf(logConfig.filePath, sizeof(logConfig.filePath), "%sfceugx", mountPath);
+		mkdir(logConfig.filePath, 0777); // fails harmlessly if it already exists
+		snprintf(logConfig.filePath, sizeof(logConfig.filePath), "%sfceugx/debug.log", mountPath);
+	}
 
 	this->logger->init(logConfig);
 #endif
