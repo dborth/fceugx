@@ -18,7 +18,8 @@
  *
  * A Classic Controller, Pro Controller or Nunchuk is shown instead of the
  * Wiimote it rides on, with that Wiimote's battery below it. Controllers that
- * have no battery to report (GameCube pads) show the icon alone.
+ * have no battery to report (GameCube pads) show the icon alone, as do the
+ * Switch's, whose batteries are not read.
  ***************************************************************************/
 #pragma once
 #ifndef HW_DOL
@@ -38,6 +39,12 @@ class ControllerStatus
 			iconPro(controller_wiiupro_png),
 			iconGameCube(controller_gamecube_png),
 			iconCharging(controller_charging_png),
+#ifdef __SWITCH__
+			iconSwitchPro(controller_switch_pro_png),
+			iconJoyCons(controller_joycons_png),
+			iconJoyConLeft(controller_joycon_left_png),
+			iconJoyConRight(controller_joycon_right_png),
+#endif
 			screenW(platform->getVideo()->getScreenWidth()),
 			numBadges(0),
 			drcColumn(DRC_ALWAYS),
@@ -105,24 +112,18 @@ class ControllerStatus
 			{
 				const InputPadData& pad = controller[i]->getPadData();
 				Kind kind = NONE;
-				bool batteryKnown = true;
-#ifdef __SWITCH__
-				// The Pro Controller's icon stands for every Switch controller; their batteries are not read yet
-				if(pad.hw_connected[INPUT_HW_SWITCH_PRO] || pad.hw_connected[INPUT_HW_SWITCH_JOYCONS] || pad.hw_connected[INPUT_HW_SWITCH_JOYCON_L] || pad.hw_connected[INPUT_HW_SWITCH_JOYCON_R])
-				{
-					kind = PRO;
-					batteryKnown = false;
-				}
-				else
-#endif
-				if(pad.hw_connected[INPUT_HW_WUPC]) kind = PRO;
+				if(pad.hw_connected[INPUT_HW_SWITCH_PRO]) kind = SWITCH_PRO;
+				else if(pad.hw_connected[INPUT_HW_SWITCH_JOYCONS]) kind = JOYCONS;	// a pair, or handheld
+				else if(pad.hw_connected[INPUT_HW_SWITCH_JOYCON_L]) kind = JOYCON_L;
+				else if(pad.hw_connected[INPUT_HW_SWITCH_JOYCON_R]) kind = JOYCON_R;
+				else if(pad.hw_connected[INPUT_HW_WUPC]) kind = PRO;
 				else if(pad.hw_connected[INPUT_HW_CLASSIC]) kind = CLASSIC;
 				else if(pad.hw_connected[INPUT_HW_NUNCHUK]) kind = NUNCHUK;
 				else if(pad.hw_connected[INPUT_HW_WIIMOTE]) kind = WIIMOTE;
 				else if(pad.hw_connected[INPUT_HW_GAMECUBE]) kind = GAMECUBE;
 
 				// Every Wiimote-based controller reports the battery of the Wiimote it rides on
-				bool hasBattery = (kind != NONE && kind != GAMECUBE && batteryKnown);
+				bool hasBattery = (kind == WIIMOTE || kind == NUNCHUK || kind == CLASSIC || kind == PRO);
 				apply(*badge[b++], kind, hasBattery ? Segments(pad.hw_battery_level[INPUT_HW_WIIMOTE]) : -1, false);
 			}
 		}
@@ -137,7 +138,7 @@ class ControllerStatus
 		}
 
 	private:
-		enum Kind { NONE, GAMEPAD, WIIMOTE, NUNCHUK, CLASSIC, PRO, GAMECUBE };
+		enum Kind { NONE, GAMEPAD, WIIMOTE, NUNCHUK, CLASSIC, PRO, GAMECUBE, SWITCH_PRO, JOYCONS, JOYCON_L, JOYCON_R };
 		static const int HIDDEN = -2;			// Badge::key of a badge that is off screen
 
 		// Layout, in design-canvas pixels. Distances are from the bottom of the screen.
@@ -331,6 +332,12 @@ class ControllerStatus
 					case CLASSIC: data = &iconClassic; break;
 					case PRO: data = &iconPro; break;
 					case GAMECUBE: data = &iconGameCube; break;
+#ifdef __SWITCH__
+					case SWITCH_PRO: data = &iconSwitchPro; break;
+					case JOYCONS: data = &iconJoyCons; break;
+					case JOYCON_L: data = &iconJoyConLeft; break;
+					case JOYCON_R: data = &iconJoyConRight; break;
+#endif
 					default: break;
 				}
 				b.icon.setImage(data);
@@ -363,6 +370,9 @@ class ControllerStatus
 		}
 
 		GuiImageData iconGamepad, iconWiimote, iconNunchuk, iconClassic, iconPro, iconGameCube, iconCharging;
+#ifdef __SWITCH__
+		GuiImageData iconSwitchPro, iconJoyCons, iconJoyConLeft, iconJoyConRight;
+#endif
 		int screenW;
 		int numBadges;
 		bool drcColumn;				// whether the GamePad column is laid out

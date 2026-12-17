@@ -12,7 +12,8 @@
 //!A pad is reported as one of four hardware profiles, by what is connected to it: INPUT_HW_SWITCH_PRO,
 //!INPUT_HW_SWITCH_JOYCONS (a detached pair, or the console's own controls in handheld mode),
 //!INPUT_HW_SWITCH_JOYCON_L and INPUT_HW_SWITCH_JOYCON_R (a single Joy-Con, held sideways: its buttons
-//!are named by position, see NxInputDriver.cpp). Touch is kept out of the profiles and drives the UI like
+//!are named by position, see NxInputDriver.cpp). A single Joy-Con's stick is also reported as
+//!INPUT_BTN_UP/DOWN/LEFT/RIGHT, in its profile only (not in the unified buttons). Touch is kept out of the profiles and drives the UI like
 //!a pointer click: touch down, held and up synthesize INPUT_BTN_A. HOME is reserved by the system and
 //!never reaches the app.
 //!\ingroup grp_nx
@@ -43,6 +44,8 @@ class NxInputDriver : public InputDriver {
 		bool rumbleRequest[kChannels];
 		int menuRumbleFrames[kChannels];      // frames left in the current menu "tick" (0 = idle)
 		int menuRumbleGapFrames[kChannels];   // frames left in the enforced silent gap after a tick
+
+		uint32_t stickDirs[kChannels];        // a single Joy-Con's stick as direction buttons, last update
 
 		bool touchedPrev;
 		bool touchReady;

@@ -8,6 +8,7 @@
 #include "../InputController.h"
 #include <cmath>
 #include <cstring>
+#include <initializer_list>
 
 // The touch screen reports in the handheld panel's 1280x720 pixels
 static const float kTouchWidth = 1280.0f;
@@ -15,6 +16,10 @@ static const float kTouchHeight = 720.0f;
 
 // libnx reports sticks as signed 16 bit
 static const float kStickMax = 32767.0f;
+
+// How far a single Joy-Con's stick is pushed before it counts as a direction button (the same as the
+// deadzone the games read a stick with, see ANALOG_SENSITIVITY in pad.cpp)
+static const float kStickDirThreshold = 30.0f / 128.0f;
 
 static inline float clampf(float v, float lo, float hi) {
 	return (v < lo) ? lo : (v > hi) ? hi : v;
@@ -77,6 +82,16 @@ static uint32_t MapJoyConRight(u64 buttons) {
 	return mask;
 }
 
+// A stick as direction buttons; diagonals give two. The stick's up is positive
+static uint32_t StickDirections(float x, float y) {
+	uint32_t mask = INPUT_BTN_NONE;
+	if (y > kStickDirThreshold)       mask |= INPUT_BTN_UP;
+	else if (y < -kStickDirThreshold) mask |= INPUT_BTN_DOWN;
+	if (x < -kStickDirThreshold)      mask |= INPUT_BTN_LEFT;
+	else if (x > kStickDirThreshold)  mask |= INPUT_BTN_RIGHT;
+	return mask;
+}
+
 // The hardware profile a pad is reported as, from what is connected to it
 static uint32_t ProfileFor(const PadState& pad) {
 	if (padIsHandheld(&pad))
@@ -100,6 +115,7 @@ NxInputDriver::NxInputDriver()
 	for (int i = 0; i < kChannels; i++) {
 		vibHandleCount[i] = 0;
 		vibStyle[i] = 0;
+		stickDirs[i] = INPUT_BTN_NONE;
 		vibHandheld[i] = false;
 		vibLastOn[i] = false;
 		rumbleRequest[i] = false;
@@ -265,6 +281,20 @@ void NxInputDriver::update() {
 			if (std::abs(padData.hw_substickX[hw]) > std::abs(padData.substickX))    padData.substickX = padData.hw_substickX[hw];
 			if (std::abs(padData.hw_substickY[hw]) > std::abs(padData.substickY))    padData.substickY = padData.hw_substickY[hw];
 		}
+
+		// A single Joy-Con's D-pad is its stick (its four buttons are the face buttons when it is held
+		// sideways), so the stick is also reported as direction buttons, for games to map. They go in the
+		// Joy-Con's own profile only, after the merge: the menu already reads the stick itself, and would
+		// otherwise step through the elements while the stick is moving the pointer
+		uint32_t dirs = INPUT_BTN_NONE;
+		for (uint32_t hw : { INPUT_HW_SWITCH_JOYCON_L, INPUT_HW_SWITCH_JOYCON_R }) {
+			if (!padData.hw_connected[hw]) continue;
+			dirs = StickDirections(padData.hw_stickX[hw], padData.hw_stickY[hw]);
+			padData.hw_buttons_h[hw] |= dirs;
+			padData.hw_buttons_d[hw] |= dirs & ~stickDirs[i];
+			padData.hw_buttons_r[hw] |= stickDirs[i] & ~dirs;
+		}
+		stickDirs[i] = dirs;
 
 		// Touch belongs to channel 0 and stays out of the hardware profiles: it drives the UI like a pointer
 		// click (touch down, held and up synthesize the primary button) and is nothing a game can map

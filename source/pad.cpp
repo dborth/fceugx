@@ -175,7 +175,8 @@ void ResetControls(int consoleCtrl, int hardwareProfile)
 		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCONS][i++] = INPUT_TRIGGER_L;
 	}
 
-	// A single Joy-Con has no D-pad to speak of: its stick moves, and SL/SR take the Select/Start the other half would have
+	// A single Joy-Con's D-pad is its stick (the driver reports it as direction buttons), and SL/SR take the Select/Start
+	// the other half would have
 
 	/*** Switch left Joy-Con Padmap (sideways) ***/
 	if(consoleCtrl == -1 || (consoleCtrl == CTRL_PAD && hardwareProfile == INPUT_HW_SWITCH_JOYCON_L))
@@ -187,10 +188,10 @@ void ResetControls(int consoleCtrl, int hardwareProfile)
 		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_A;
 		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_MINUS;
 		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_TRIGGER_R;
-		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = 0;
-		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = 0;
-		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = 0;
-		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = 0;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_UP;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_DOWN;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_LEFT;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_BTN_RIGHT;
 		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_L][i++] = INPUT_TRIGGER_L;
 	}
 
@@ -204,10 +205,10 @@ void ResetControls(int consoleCtrl, int hardwareProfile)
 		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_A;
 		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_TRIGGER_R;
 		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_PLUS;
-		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = 0;
-		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = 0;
-		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = 0;
-		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = 0;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_UP;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_DOWN;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_LEFT;
+		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_BTN_RIGHT;
 		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_TRIGGER_L;
 	}
 
@@ -355,13 +356,17 @@ static unsigned char DecodeJoy(unsigned short chan)
 	const InputPadData& pad = controller[chan]->getPadData();
 	unsigned char J = 0;
 
-	// Unified Stick to D-Pad translation
-	float sensitivity = (float)ANALOG_SENSITIVITY / 128.0f;
+	// Unified Stick to D-Pad translation. Not for a single Joy-Con: its stick is its D-pad, so it goes
+	// through the button mapping like one
+	if (!pad.hw_connected[INPUT_HW_SWITCH_JOYCON_L] && !pad.hw_connected[INPUT_HW_SWITCH_JOYCON_R])
+	{
+		float sensitivity = (float)ANALOG_SENSITIVITY / 128.0f;
 
-	if (pad.stickY > sensitivity) J |= JOY_UP;
-	else if (pad.stickY < -sensitivity) J |= JOY_DOWN;
-	if (pad.stickX < -sensitivity) J |= JOY_LEFT;
-	else if (pad.stickX > sensitivity) J |= JOY_RIGHT;
+		if (pad.stickY > sensitivity) J |= JOY_UP;
+		else if (pad.stickY < -sensitivity) J |= JOY_DOWN;
+		if (pad.stickX < -sensitivity) J |= JOY_LEFT;
+		else if (pad.stickX > sensitivity) J |= JOY_RIGHT;
+	}
 
 	bool zapper_triggered = false;
 
@@ -454,6 +459,12 @@ bool isMenuRequested()
 		bool lPlusRPlusStart = (pad.buttons_h & INPUT_TRIGGER_L) &&
 							   (pad.buttons_h & INPUT_TRIGGER_R) &&
 							   (pad.buttons_h & INPUT_BTN_PLUS);
+
+		// A left Joy-Con on its own has Minus where the others have Plus
+		const uint32_t leftJoyConMenu = INPUT_TRIGGER_L | INPUT_TRIGGER_R | INPUT_BTN_MINUS;
+		if (pad.hw_connected[INPUT_HW_SWITCH_JOYCON_L] &&
+			(pad.hw_buttons_h[INPUT_HW_SWITCH_JOYCON_L] & leftJoyConMenu) == leftJoyConMenu)
+			lPlusRPlusStart = true;
 
 		bool oneTwoPlus = (pad.buttons_h & INPUT_BTN_1) &&
 						  (pad.buttons_h & INPUT_BTN_2) &&

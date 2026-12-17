@@ -96,5 +96,11 @@ int MappingSpotFor(const ControllerLayout& layout, uint32_t btn)
 {
 	if(btn == 0)
 		return 0;
-	return layout.find((int)btn) ? (int)btn : 0;
+	if(layout.find((int)btn))
+		return (int)btn;
+	// a drawing with no D-pad (a single Joy-Con) has its directions on the stick
+	const uint32_t directions = INPUT_BTN_UP | INPUT_BTN_DOWN | INPUT_BTN_LEFT | INPUT_BTN_RIGHT;
+	if((btn & directions) && layout.find(INPUT_THUMB_L))
+		return INPUT_THUMB_L;
+	return 0;
 }

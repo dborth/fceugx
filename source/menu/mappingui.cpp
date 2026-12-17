@@ -340,7 +340,13 @@ MappingView::MappingView(int ctrl, int hw) :
 	// lit while held, so pressing a button on the controller shows which control it is
 	view->setLit([hw](int id){
 		const InputPadData * pad = PadData();
-		return pad && id > 0 && (pad->hw_buttons_h[hw] & (uint32_t)id) != 0;
+		if(!pad || id <= 0)
+			return false;
+		uint32_t mask = (uint32_t)id;
+		// a single Joy-Con's stick lights when pushed, being its D-pad
+		if(id == INPUT_THUMB_L && (hw == INPUT_HW_SWITCH_JOYCON_L || hw == INPUT_HW_SWITCH_JOYCON_R))
+			mask |= INPUT_BTN_UP | INPUT_BTN_DOWN | INPUT_BTN_LEFT | INPUT_BTN_RIGHT;
+		return (pad->hw_buttons_h[hw] & mask) != 0;
 	});
 
 	const auto column = [this](const std::vector<MapGroup>& groups, bool onLeft) -> GuiLayout& {

@@ -197,8 +197,12 @@ CtrlrMap ctrlr_def[INPUT_HW_MAX] = {
 // A single left Joy-Con, held sideways: the four buttons are named by where they are then
 {
 	INPUT_HW_SWITCH_JOYCON_L,
-	7,
+	11,
 	{
+		{INPUT_BTN_DOWN, "DOWN"},
+		{INPUT_BTN_UP, "UP"},
+		{INPUT_BTN_LEFT, "LEFT"},
+		{INPUT_BTN_RIGHT, "RIGHT"},
 		{INPUT_BTN_A, "A"},
 		{INPUT_BTN_B, "B"},
 		{INPUT_BTN_X, "X"},
@@ -209,18 +213,18 @@ CtrlrMap ctrlr_def[INPUT_HW_MAX] = {
 		{INPUT_BTN_NONE, ""},
 		{INPUT_BTN_NONE, ""},
 		{INPUT_BTN_NONE, ""},
-		{INPUT_BTN_NONE, ""},
-		{INPUT_BTN_NONE, ""},
-		{INPUT_BTN_NONE, ""},
-		{INPUT_BTN_NONE, ""},
 		{INPUT_BTN_NONE, ""}
 	}
 },
 // A single right Joy-Con, held sideways: the four buttons are named by where they are then
 {
 	INPUT_HW_SWITCH_JOYCON_R,
-	7,
+	11,
 	{
+		{INPUT_BTN_DOWN, "DOWN"},
+		{INPUT_BTN_UP, "UP"},
+		{INPUT_BTN_LEFT, "LEFT"},
+		{INPUT_BTN_RIGHT, "RIGHT"},
 		{INPUT_BTN_A, "A"},
 		{INPUT_BTN_B, "B"},
 		{INPUT_BTN_X, "X"},
@@ -228,10 +232,6 @@ CtrlrMap ctrlr_def[INPUT_HW_MAX] = {
 		{INPUT_BTN_PLUS, "PLUS"},
 		{INPUT_TRIGGER_L, "SL"},
 		{INPUT_TRIGGER_R, "SR"},
-		{INPUT_BTN_NONE, ""},
-		{INPUT_BTN_NONE, ""},
-		{INPUT_BTN_NONE, ""},
-		{INPUT_BTN_NONE, ""},
 		{INPUT_BTN_NONE, ""},
 		{INPUT_BTN_NONE, ""},
 		{INPUT_BTN_NONE, ""},
