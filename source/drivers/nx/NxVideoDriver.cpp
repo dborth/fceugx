@@ -18,6 +18,12 @@
 #include "ui_color_fsh_dksh.h"
 #include "ui_texture_fsh_dksh.h"
 #include "ui_glyph_fsh_dksh.h"
+#include "outputfilter_fsh_dksh.h"
+#include "scalefx_pass0_fsh_dksh.h"
+#include "scalefx_pass1_fsh_dksh.h"
+#include "scalefx_pass2_fsh_dksh.h"
+#include "scalefx_pass3_fsh_dksh.h"
+#include "scalefx_pass4_fsh_dksh.h"
 
 namespace
 {
@@ -108,10 +114,11 @@ void NxVideoDriver::init(int width, int height)
 		frames[i].stagingMem = dk::MemBlockMaker{device, kStagingBytes}.setFlags(flags).create();
 	}
 
-	// Image descriptor table, then the two samplers (0 linear, 1 nearest; both clamped), then the placement uniform
+	// Image descriptor table, then the two samplers (0 linear, 1 nearest; both clamped), then the placement and filter uniforms
 	samplerOffset = AlignUp(kMaxTextures * sizeof(dk::ImageDescriptor), DK_SAMPLER_DESCRIPTOR_ALIGNMENT);
 	uniformOffset = AlignUp(samplerOffset + 2 * sizeof(dk::SamplerDescriptor), DK_UNIFORM_BUF_ALIGNMENT);
-	descriptorMem = dk::MemBlockMaker{device, AlignUp(uniformOffset + DK_UNIFORM_BUF_ALIGNMENT, DK_MEMBLOCK_ALIGNMENT)}
+	filterOffset = uniformOffset + DK_UNIFORM_BUF_ALIGNMENT;
+	descriptorMem = dk::MemBlockMaker{device, AlignUp(filterOffset + DK_UNIFORM_BUF_ALIGNMENT, DK_MEMBLOCK_ALIGNMENT)}
 		.setFlags(DkMemBlockFlags_CpuUncached | DkMemBlockFlags_GpuCached).create();
 
 	dk::SamplerDescriptor* samplers = reinterpret_cast<dk::SamplerDescriptor*>(static_cast<uint8_t*>(descriptorMem.getCpuAddr()) + samplerOffset);
@@ -146,6 +153,12 @@ void NxVideoDriver::createShaders()
 		{ ui_color_fsh_dksh,    ui_color_fsh_dksh_size,    &colorShader },
 		{ ui_texture_fsh_dksh,  ui_texture_fsh_dksh_size,  &textureShader },
 		{ ui_glyph_fsh_dksh,    ui_glyph_fsh_dksh_size,    &glyphShader },
+		{ outputfilter_fsh_dksh,   outputfilter_fsh_dksh_size,   &outputFilterShader },
+		{ scalefx_pass0_fsh_dksh,  scalefx_pass0_fsh_dksh_size,  &scaleFxShaders[0] },
+		{ scalefx_pass1_fsh_dksh,  scalefx_pass1_fsh_dksh_size,  &scaleFxShaders[1] },
+		{ scalefx_pass2_fsh_dksh,  scalefx_pass2_fsh_dksh_size,  &scaleFxShaders[2] },
+		{ scalefx_pass3_fsh_dksh,  scalefx_pass3_fsh_dksh_size,  &scaleFxShaders[3] },
+		{ scalefx_pass4_fsh_dksh,  scalefx_pass4_fsh_dksh_size,  &scaleFxShaders[4] },
 	};
 
 	uint32_t total = 0;
@@ -274,11 +287,9 @@ void NxVideoDriver::prepareFrame()
 	cmdbuf.bindImageDescriptorSet(descriptorMem.getGpuAddr(), kMaxTextures);
 	cmdbuf.bindSamplerDescriptorSet(descriptorMem.getGpuAddr() + samplerOffset, 2);
 	cmdbuf.bindUniformBuffer(DkStage_Vertex, 0, descriptorMem.getGpuAddr() + uniformOffset, DK_UNIFORM_BUF_ALIGNMENT);
+	cmdbuf.bindUniformBuffer(DkStage_Fragment, 0, descriptorMem.getGpuAddr() + filterOffset, DK_UNIFORM_BUF_ALIGNMENT);
 
-	dk::ImageView colorTarget{ framebuffers[imageSlot] };
-	cmdbuf.bindRenderTargets(&colorTarget);
-	cmdbuf.setViewports(0, { { 0.0f, 0.0f, (float)kTargetWidth, (float)kTargetHeight, 0.0f, 1.0f } });
-	cmdbuf.setScissors(0, { { 0, 0, (uint32_t)kTargetWidth, (uint32_t)kTargetHeight } });
+	bindScreen();
 	cmdbuf.clearColor(0, DkColorMask_RGBA, clearColor.r / 255.0f, clearColor.g / 255.0f, clearColor.b / 255.0f, clearColor.a / 255.0f);
 
 	cmdbuf.bindRasterizerState(dk::RasterizerState{}.setCullMode(DkFace_None));
@@ -298,6 +309,14 @@ void NxVideoDriver::prepareFrame()
 	cmdbuf.bindVtxBuffer(0, f.vertexMem.getGpuAddr(), kVertexBytes);
 
 	recording = true;
+}
+
+void NxVideoDriver::bindScreen()
+{
+	dk::ImageView colorTarget{ framebuffers[imageSlot] };
+	cmdbuf.bindRenderTargets(&colorTarget);
+	cmdbuf.setViewports(0, { { 0.0f, 0.0f, (float)kTargetWidth, (float)kTargetHeight, 0.0f, 1.0f } });
+	cmdbuf.setScissors(0, { { 0, 0, (uint32_t)kTargetWidth, (uint32_t)kTargetHeight } });
 }
 
 void NxVideoDriver::presentFrame()
@@ -364,6 +383,10 @@ void NxVideoDriver::useShader(Pipeline pipeline)
 		fragment = &textureShader;
 	else if(pipeline == Pipeline::Glyph)
 		fragment = &glyphShader;
+	else if(pipeline == Pipeline::OutputFilter)
+		fragment = &outputFilterShader;
+	else if(pipeline >= Pipeline::ScaleFX0)
+		fragment = &scaleFxShaders[static_cast<int>(pipeline) - static_cast<int>(Pipeline::ScaleFX0)];
 
 	cmdbuf.bindShaders(DkStageFlag_GraphicsMask, { &vertexShader, fragment });
 	boundPipeline = pipeline;
@@ -443,6 +466,53 @@ void NxVideoDriver::drawQuad(Pipeline pipeline, const NxTexture * texture, const
 	cmdbuf.draw(DkPrimitive_Triangles, 6, 1, first, 0);
 }
 
+void NxVideoDriver::drawFiltered(const NxTexture * texture, const float corners[8], bool linear, float outWidth, float outHeight, bool sharp, float scanlineStrength, float sourceLines)
+{
+	if(!recording || !texture)
+		return;
+
+	// std140 layout of the Params block in outputfilter_fsh.glsl
+	const float params[8] = { outWidth, outHeight, sharp ? 1.0f : 0.0f, 0.0f, scanlineStrength, sourceLines, 0.0f, 0.0f };
+	cmdbuf.pushConstants(descriptorMem.getGpuAddr() + filterOffset, DK_UNIFORM_BUF_ALIGNMENT, 0, sizeof(params), params);
+	drawQuad(Pipeline::OutputFilter, texture, corners, PixelColor{ 255, 255, 255, 255 }, nullptr, linear);
+}
+
+void NxVideoDriver::runPass(Pipeline pipeline, const NxTexture * target, const NxTexture * input0, const NxTexture * input1)
+{
+	if(!recording || !target || !input0)
+		return;
+
+	// The last frame may still be sampling the target, and the targets' descriptors may
+	// have been written during this frame
+	cmdbuf.barrier(DkBarrier_Fragments, DkInvalidateFlags_Image | DkInvalidateFlags_Descriptors);
+
+	dk::ImageView colorTarget{ target->image };
+	cmdbuf.bindRenderTargets(&colorTarget);
+	cmdbuf.setViewports(0, { { 0.0f, 0.0f, (float)target->width, (float)target->height, 0.0f, 1.0f } });
+	cmdbuf.setScissors(0, { { 0, 0, (uint32_t)target->width, (uint32_t)target->height } });
+	// All four channels of a pass carry data
+	cmdbuf.bindColorState(dk::ColorState{}.setBlendEnable(0, false));
+
+	if(input1)
+		cmdbuf.bindTextures(DkStage_Fragment, 1, dkMakeTextureHandle(input1->descriptor, 1));
+
+	// The whole canvas is the whole viewport, so this covers the target
+	float corners[8];
+	RectCorners(0.0f, 0.0f, (float)screenWidth, (float)screenHeight, corners);
+	drawQuad(pipeline, input0, corners, PixelColor{ 255, 255, 255, 255 }, nullptr, false);
+
+	cmdbuf.barrier(DkBarrier_Fragments, DkInvalidateFlags_Image);
+}
+
+void NxVideoDriver::endPasses()
+{
+	if(!recording)
+		return;
+
+	bindScreen();
+	cmdbuf.bindColorState(dk::ColorState{}.setBlendEnable(0, true));
+}
+
 void NxVideoDriver::drawMesh(const MeshVertex * vertices, size_t count)
 {
 	count -= count % 3;
@@ -505,6 +575,19 @@ void NxVideoDriver::drawMeshInstance(const NxMesh * mesh, float x, float y, floa
  ***************************************************************************/
 NxTexture * NxVideoDriver::createTexture(int width, int height, bool glyph)
 {
+	NxTexture * texture = createImage(width, height, glyph ? DkImageFormat_R8_Unorm : DkImageFormat_RGBA8_Unorm, 0);
+	if(texture)
+		texture->glyph = glyph;
+	return texture;
+}
+
+NxTexture * NxVideoDriver::createRenderTarget(int width, int height, DkImageFormat format)
+{
+	return createImage(width, height, format, DkImageFlags_UsageRender);
+}
+
+NxTexture * NxVideoDriver::createImage(int width, int height, DkImageFormat format, uint32_t flags)
+{
 	if(width <= 0) width = 1;
 	if(height <= 0) height = 1;
 
@@ -513,7 +596,8 @@ NxTexture * NxVideoDriver::createTexture(int width, int height, bool glyph)
 
 	dk::ImageLayout layout;
 	dk::ImageLayoutMaker{device}
-		.setFormat(glyph ? DkImageFormat_R8_Unorm : DkImageFormat_RGBA8_Unorm)
+		.setFlags(flags)
+		.setFormat(format)
 		.setDimensions(width, height)
 		.initialize(layout);
 
@@ -531,7 +615,7 @@ NxTexture * NxVideoDriver::createTexture(int width, int height, bool glyph)
 	texture->descriptor = freeDescriptors[--freeDescriptorCount];
 	texture->width = width;
 	texture->height = height;
-	texture->glyph = glyph;
+	texture->glyph = false;
 
 	dk::ImageDescriptor * descriptors = static_cast<dk::ImageDescriptor*>(descriptorMem.getCpuAddr());
 	descriptors[texture->descriptor].initialize(dk::ImageView{texture->image});

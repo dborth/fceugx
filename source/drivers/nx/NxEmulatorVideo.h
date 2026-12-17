@@ -11,12 +11,13 @@
 #pragma once
 #include <stdint.h>
 #include "../EmulatorVideoDriver.h"
+#include "NxScaleFX.h"
 
 class NxVideoDriver;
 struct NxTexture;
 
 //! Draws the emulated frame through NxVideoDriver's quad pipeline, point or bilinear sampled by
-//! the videoBilinearFilter setting. Upscaling filters and scanlines are not implemented yet.
+//! the videoBilinearFilter setting, with ScaleFX or sharp bilinear upscaling and scanlines on top.
 //!\ingroup grp_nx
 class NxEmulatorVideo : public EmulatorVideoDriver
 {
@@ -34,6 +35,7 @@ class NxEmulatorVideo : public EmulatorVideoDriver
 	private:
 		void rebuildTexture(int width, int height);
 		void destroyTexture();
+		void drawGame();
 		void syncScreenshotMetrics(int width, int height);
 		// Hidden-overscan border, in NES source pixels, cropped out of the
 		// texture on each side (see EmuSettings.hideOverscan). 0 when off.
@@ -42,6 +44,7 @@ class NxEmulatorVideo : public EmulatorVideoDriver
 
 		NxVideoDriver* videoDriver;
 		NxTexture* texture;
+		NxScaleFX scalefx;
 
 		// Where the game quad sits, as fractions of the screen, top-left origin
 		struct FrameRect { float x, y, w, h; };

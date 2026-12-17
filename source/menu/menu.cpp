@@ -3821,7 +3821,7 @@ static int MenuSettingsVideo()
 #else
 	options.name[i++][0] = 0; // Hardware Softening is GameCube / Wii only
 #endif
-#if defined(HW_RVL) || defined(HW_DOL) || defined(__WIIU__)
+#if defined(HW_RVL) || defined(HW_DOL) || defined(__WIIU__) || defined(__SWITCH__)
 	sprintf(options.name[i++], "Upscaling");
 #else
 	options.name[i++][0] = 0; // upscaling filters not available on this platform
@@ -3895,7 +3895,7 @@ static int MenuSettingsVideo()
 					EmuSettings.videoHardwareSoften = VIDEO_HW_SOFTEN_OFF;
 				break;
 
-#if defined(HW_RVL) || defined(HW_DOL) || defined(__WIIU__)
+#if defined(HW_RVL) || defined(HW_DOL) || defined(__WIIU__) || defined(__SWITCH__)
 			case 6:
 				EmuSettings.videoUpscalingFilter++;
 				if (EmuSettings.videoUpscalingFilter >= NUM_UPSCALE_FILTERS)
@@ -3954,7 +3954,7 @@ static int MenuSettingsVideo()
 
 			sprintf (options.value[3], "%s", EmuSettings.currentPalette ? palettes[EmuSettings.currentPalette-1].desc : "Default");
 
-#ifdef __WIIU__
+#if defined(__WIIU__) || defined(__SWITCH__)
 			if (EmuSettings.videoUpscalingFilter == UPSCALE_SHARP_BILINEAR)
 				sprintf (options.value[4], "N/A"); // Sharp Bilinear does its own filtering
 			else
@@ -3973,7 +3973,7 @@ static int MenuSettingsVideo()
 					sprintf (options.value[5], "Soft"); break;
 			}
 
-#if defined(HW_RVL) || defined(HW_DOL) || defined(__WIIU__)
+#if defined(HW_RVL) || defined(HW_DOL) || defined(__WIIU__) || defined(__SWITCH__)
 			sprintf (options.value[6], "%s", GetUpscaleFilterName(EmuSettings.videoUpscalingFilter));
 #endif
 			sprintf (options.value[7], "%s", EmuSettings.videoScanlines ? "On" : "Off");

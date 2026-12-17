@@ -88,13 +88,25 @@ class NxVideoDriver : public VideoDriver
 
 		//!\name Used by the renderers
 		//!@{
-		enum class Pipeline { None, Color, Texture, Glyph };
+		enum class Pipeline { None, Color, Texture, Glyph, OutputFilter, ScaleFX0, ScaleFX1, ScaleFX2, ScaleFX3, ScaleFX4 };
 
 		//!Draws a quad whose four corners are given in design-canvas pixels, clockwise from the top left
 		//!\param texture nullptr for a flat color
 		//!\param uvs the texture coordinates of the four corners, same order (nullptr: the whole texture)
 		//!\param linear sample with bilinear filtering, otherwise nearest
 		void drawQuad(Pipeline pipeline, const NxTexture* texture, const float corners[8], PixelColor color, const float* uvs = nullptr, bool linear = true);
+		//!drawQuad() through the output filter shader: sharp bilinear and/or scanlines
+		//!\\param outWidth, outHeight size of the quad in target pixels
+		//!\\param sharp sharp bilinear sampling (linear is then required)
+		//!\\param scanlineStrength 0 turns scanlines off
+		//!\\param sourceLines emulated lines covered by the quad
+		void drawFiltered(const NxTexture* texture, const float corners[8], bool linear, float outWidth, float outHeight, bool sharp, float scanlineStrength, float sourceLines);
+		//!Draws a ScaleFX pass over the whole of an offscreen target, sampling input0 and input1
+		//!(nearest). Call endPasses() after the last one, before drawing to the screen again.
+		void runPass(Pipeline pipeline, const NxTexture* target, const NxTexture* input0, const NxTexture* input1 = nullptr);
+		void endPasses();
+		//!A texture that runPass() can draw into. Freed with retireTexture()
+		NxTexture* createRenderTarget(int width, int height, DkImageFormat format);
 		//!Draws a triangle list given in design-canvas pixels, copied to this frame's arena
 		void drawMesh(const MeshVertex* vertices, size_t count);
 		//!Draws a retained mesh placed at (x, y) with the given stretch, in design-canvas pixels
@@ -140,6 +152,8 @@ class NxVideoDriver : public VideoDriver
 			Retired* next;
 		};
 
+		NxTexture* createImage(int width, int height, DkImageFormat format, uint32_t flags);
+		void bindScreen();
 		void createShaders();
 		void createSwapchain();
 		void prepareFrame();
@@ -171,9 +185,11 @@ class NxVideoDriver : public VideoDriver
 		dk::Image framebuffers[kSwapchainImages];
 		dk::UniqueMemBlock codeMem;
 		dk::Shader vertexShader, colorShader, textureShader, glyphShader;
-		dk::UniqueMemBlock descriptorMem;      //!<image descriptor table, then the sampler descriptor, then the placement uniform
+		dk::Shader outputFilterShader, scaleFxShaders[5];
+		dk::UniqueMemBlock descriptorMem;      //!<image descriptor table, then the sampler descriptor, then the placement and filter uniforms
 		uint32_t samplerOffset = 0;
 		uint32_t uniformOffset = 0;
+		uint32_t filterOffset = 0;
 
 		NxGpuHeap imageHeap;
 		NxGpuHeap meshHeap;

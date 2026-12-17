@@ -4,13 +4,14 @@
  *
  * NxUpscaleFilters.h
  *
- * The upscaling filters the Switch build offers. There are none yet: the picture is drawn
- * with the plain point or bilinear sampling of the Video options.
+ * The upscaling filters the Switch build offers. The values match the Wii U build's.
  ****************************************************************************/
 #pragma once
 
 enum UpscaleFilter {
 	UPSCALE_NONE = 0,
+	UPSCALE_SCALEFX,
+	UPSCALE_SHARP_BILINEAR,
 	NUM_UPSCALE_FILTERS
 };
 

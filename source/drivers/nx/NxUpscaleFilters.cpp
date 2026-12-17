@@ -6,7 +6,13 @@
  ****************************************************************************/
 #include "NxUpscaleFilters.h"
 
-const char* GetUpscaleFilterName (int)
+const char* GetUpscaleFilterName (int filterID)
 {
-	return "None";
+	switch(filterID)
+	{
+		case UPSCALE_NONE: return "None";
+		case UPSCALE_SCALEFX: return "ScaleFX";
+		case UPSCALE_SHARP_BILINEAR: return "Sharp Bilinear";
+		default: return "Unknown";
+	}
 }

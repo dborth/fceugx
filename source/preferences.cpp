@@ -586,9 +586,9 @@ void DefaultSettings()
 	EmuSettings.videoBilinearFilter = false;
 	EmuSettings.videoHardwareSoften = VIDEO_HW_SOFTEN_SHARP;
 	EmuSettings.videoScanlines = false;
-#if defined(HW_RVL) || defined(HW_DOL) || defined(__SWITCH__)
+#if defined(HW_RVL) || defined(HW_DOL)
 	EmuSettings.videoUpscalingFilter = UPSCALE_NONE;
-#elif defined(__WIIU__)
+#elif defined(__WIIU__) || defined(__SWITCH__)
 	EmuSettings.videoUpscalingFilter = UPSCALE_SHARP_BILINEAR;
 #else
 	EmuSettings.videoUpscalingFilter = 0;

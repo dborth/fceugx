@@ -5,9 +5,11 @@
  *
  * NxEmulatorVideo.cpp
  ***************************************************************************/
+#include <math.h>
 #include <string.h>
 #include "NxEmulatorVideo.h"
 #include "NxVideoDriver.h"
+#include "NxUpscaleFilters.h"
 #include "../../fceugx.h"
 #include "../../videosupport.h"
 
@@ -16,6 +18,9 @@ void Check3D() { }
 
 namespace
 {
+	// How much the edges of each emulated line are darkened, 0..1
+	const float SCANLINE_STRENGTH = 0.5f;
+
 	// What fillFrame() needs to turn the core's palette-index framebuffer into RGBA
 	struct FrameFill
 	{
@@ -85,6 +90,12 @@ void NxEmulatorVideo::resetVideo()
 	// Centered, then shifted. The shift setting is in UI-canvas pixels.
 	frame.x = (1.0f - frame.w) * 0.5f + (float)EmuSettings.videoXshift / canvasWidth;
 	frame.y = (1.0f - frame.h) * 0.5f + (float)EmuSettings.videoYshift / canvasHeight;
+
+	// Whole target pixels, so the scanlines line up with the screen's rows
+	frame.x = roundf(frame.x * tw) / tw;
+	frame.y = roundf(frame.y * th) / th;
+	frame.w = roundf(frame.w * tw) / tw;
+	frame.h = roundf(frame.h * th) / th;
 
 	// The menu's blurred background is drawn on the canvas, so the rect is kept in canvas pixels too
 	quadX = frame.x * canvasWidth;
@@ -207,6 +218,40 @@ void NxEmulatorVideo::rebuildTexture(int width, int height)
 }
 
 /****************************************************************************
+ * drawGame
+ *
+ * Records the uploaded frame, through the selected filters, into the screen
+ ***************************************************************************/
+void NxEmulatorVideo::drawGame()
+{
+	const bool sharp = EmuSettings.videoUpscalingFilter == UPSCALE_SHARP_BILINEAR;
+	const float scanlines = EmuSettings.videoScanlines ? SCANLINE_STRENGTH : 0.0f;
+	bool linear = EmuSettings.videoBilinearFilter || sharp;
+	const NxTexture* source = texture;
+
+	// The ScaleFX passes draw offscreen, so they go first
+	if(EmuSettings.videoUpscalingFilter != UPSCALE_SCALEFX)
+		scalefx.release();
+	else if(scalefx.run(videoDriver, texture))
+	{
+		source = scalefx.output();
+		linear = true; // the 3x result is resampled to the quad
+	}
+
+	// The picture may not fill the screen (aspect correction, zoom): the rest is black
+	const float canvasWidth = (float)videoDriver->getScreenWidth();
+	const float canvasHeight = (float)videoDriver->getScreenHeight();
+	const float screen[8] = { 0, 0, canvasWidth, 0, canvasWidth, canvasHeight, 0, canvasHeight };
+	videoDriver->drawQuad(NxVideoDriver::Pipeline::Color, nullptr, screen, PixelColor{ 0, 0, 0, 255 });
+
+	const float quad[8] = { quadX, quadY, quadX + quadWidth, quadY, quadX + quadWidth, quadY + quadHeight, quadX, quadY + quadHeight };
+	if(sharp || scanlines > 0.0f)
+		videoDriver->drawFiltered(source, quad, linear, frame.w * videoDriver->getTargetWidth(), frame.h * videoDriver->getTargetHeight(), sharp, scanlines, (float)texture->height);
+	else
+		videoDriver->drawQuad(NxVideoDriver::Pipeline::Texture, source, quad, PixelColor{ 255, 255, 255, 255 }, nullptr, linear);
+}
+
+/****************************************************************************
  * presentFrame
  ***************************************************************************/
 void NxEmulatorVideo::presentFrame(const uint8_t* buffer)
@@ -229,14 +274,7 @@ void NxEmulatorVideo::presentFrame(const uint8_t* buffer)
 			FrameFill fill = { buffer + (getBorderHeight() * NES_WIDTH) + getBorderWidth(), width, height };
 			videoDriver->uploadTextureFilled(texture, width, height, FillFrame, &fill);
 
-			// The picture may not fill the screen (aspect correction, zoom): the rest is black
-			const float canvasWidth = (float)videoDriver->getScreenWidth();
-			const float canvasHeight = (float)videoDriver->getScreenHeight();
-			const float screen[8] = { 0, 0, canvasWidth, 0, canvasWidth, canvasHeight, 0, canvasHeight };
-			videoDriver->drawQuad(NxVideoDriver::Pipeline::Color, nullptr, screen, PixelColor{ 0, 0, 0, 255 });
-
-			const float quad[8] = { quadX, quadY, quadX + quadWidth, quadY, quadX + quadWidth, quadY + quadHeight, quadX, quadY + quadHeight };
-			videoDriver->drawQuad(NxVideoDriver::Pipeline::Texture, texture, quad, PixelColor{ 255, 255, 255, 255 }, nullptr, EmuSettings.videoBilinearFilter != 0);
+			drawGame();
 		}
 	}
 

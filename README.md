@@ -90,7 +90,7 @@ Every push builds automatically. Grab the latest continuous-integration build:
 - Auto-detected PAL/NTSC/Dendy timing, 16:9 widescreen correction
 - Selectable video output mode including authentic 240p on Wii / GameCube
 - A dozen curated color palettes, plus the FCEUX default
-- Upscaling filters (hq2x, Scale2x, 2xBR, DDT on GameCube/Wii; ScaleFX on Wii U) plus scanlines
+- Upscaling filters (hq2x, Scale2x, 2xBR, DDT on GameCube/Wii; ScaleFX and Sharp Bilinear on Wii U and Switch) plus scanlines
 - Configurable and remappable Turbo Mode (distinct from per-button Rapid Fire — see [Turbo Mode & Rapid Fire](#turbo-mode--rapid-fire))
 - Adjustable screen zoom, screen position, and overscan cropping
 - **Autoboot** straight into a game: with launch arguments on the [Wii](#autoboot-wii), or as [its own app](#a-game-in-its-own-app-wii-u) on the Wii U
@@ -252,7 +252,7 @@ What to know:
 
 - **Controllers.** The Pro Controller, a pair of Joy-Con and handheld mode each have their own button mapping, and so does a single Joy-Con held sideways, where its four buttons are named by where they are (right is A, bottom is B, top is X, left is Y), SL and SR are L and R, and the stick moves. The touch screen works in the menus.
 - **Pressing HOME** saves, then pauses the emulator until you return. The Switch does not hand HOME to the application, so it cannot be used as an in-game button.
-- **Not there yet:** upscaling filters and scanlines (the picture is drawn with the plain point or bilinear sampling of **Video**), controller battery levels, and a game packed into its own app.
+- **Not there yet:** controller battery levels, and a game packed into its own app.
 - **Storage:** the SD card, up to three USB drives (FAT32 and exFAT) and SMB network shares.
 
 ## Autoboot (Wii)
@@ -365,9 +365,9 @@ The **General Mappings** screen (reached from Button Mappings) also lets you con
 | **Aspect Ratio Correction** | None, 16:9 |
 | **Cropping** | Off, Vertical, Horizontal, Both — hides overscan pixels the original hardware output but most TVs never showed |
 | **Palette** | Default (FCEUX built-in), plus 11 curated presets: Digital Prime, Smooth, PVM Style D93, Composite Direct, Magnum, NES Classic, PC-10, Sony CXA, Wavebeam, PAL, Restored Wii VC, and Wii Virtual Console |
-| **Bilinear Filtering** | On/Off — has no effect when Sharp Bilinear is selected as the Wii U upscaling filter, since that filter does its own filtering |
+| **Bilinear Filtering** | On/Off — has no effect when Sharp Bilinear is selected as the Wii U or Switch upscaling filter, since that filter does its own filtering |
 | **Hardware Softening** *(GameCube/Wii only)* | Off, Auto, Sharp, Soft |
-| **Upscaling** | GameCube/Wii: None, hq2x, hq2x Soft, hq2x Bold, Scale2x, 2xBR, 2xBR-lv1, DDT · Wii U: None, ScaleFX, Sharp Bilinear |
+| **Upscaling** | GameCube/Wii: None, hq2x, hq2x Soft, hq2x Bold, Scale2x, 2xBR, 2xBR-lv1, DDT · Wii U and Switch: None, ScaleFX, Sharp Bilinear |
 | **Scanline Overlay** | On/Off |
 | **Screen Zoom** | Adjust horizontal/vertical zoom with the left/right arrows; 100% is default |
 | **Screen Position** | Nudge the output with the on-screen arrows if it isn't centered on your display |
