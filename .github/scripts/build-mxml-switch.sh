@@ -15,8 +15,28 @@ SHA256=0c663ed1fe393b5619f80101798202eea43534abd7c8aff389022fd8c1dacc32
 URL="https://github.com/michaelrsweet/mxml/releases/download/v${VERSION}/mxml-${VERSION}.tar.gz"
 
 DEVKITPRO="${DEVKITPRO:-/opt/devkitpro}"
-# switchvars.sh sets PORTLIBS_PREFIX, PATH, CFLAGS/CPPFLAGS/LDFLAGS for aarch64-none-elf
-source "$DEVKITPRO/switchvars.sh"
+export DEVKITPRO
+if [ -f "$DEVKITPRO/switchvars.sh" ]; then
+	# from the dkp-toolchain-vars package (present in the devkitpro/devkita64 image)
+	source "$DEVKITPRO/switchvars.sh"
+else
+	# Not installed (e.g. a local MSYS2 install that only has switch-dev): same
+	# environment as devkitPro's switchvars.sh
+	export DEVKITA64="$DEVKITPRO/devkitA64"
+	export PATH="$DEVKITPRO/tools/bin:$DEVKITA64/bin:$PATH"
+	export TOOL_PREFIX=aarch64-none-elf-
+	export CC=${TOOL_PREFIX}gcc CXX=${TOOL_PREFIX}g++
+	export AR=${TOOL_PREFIX}gcc-ar RANLIB=${TOOL_PREFIX}gcc-ranlib
+	export PORTLIBS_PREFIX="$DEVKITPRO/portlibs/switch"
+	export PATH="$PORTLIBS_PREFIX/bin:$PATH"
+	export ARCH="-march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIC -ftls-model=local-exec"
+	export CFLAGS="${ARCH} -O2 -ffunction-sections -fdata-sections"
+	export CXXFLAGS="${CFLAGS}"
+	export CPPFLAGS="-D__SWITCH__ -I${PORTLIBS_PREFIX}/include -isystem ${DEVKITPRO}/libnx/include"
+	export LDFLAGS="${ARCH} -L${PORTLIBS_PREFIX}/lib -L${DEVKITPRO}/libnx/lib"
+	export LIBS="-lnx"
+fi
+command -v aarch64-none-elf-gcc >/dev/null || { echo "aarch64-none-elf-gcc not found; is devkitA64 installed in $DEVKITPRO?" >&2; exit 1; }
 
 if [ -f "$PORTLIBS_PREFIX/lib/libmxml.a" ] && [ -f "$PORTLIBS_PREFIX/include/mxml.h" ]; then
 	echo "mxml already installed in $PORTLIBS_PREFIX"
