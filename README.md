@@ -278,6 +278,7 @@ Up to four players can connect at once. The **controller status bar** in the men
 - **The touch screen** works in the menus like a pointer: tap to click, as with a mouse. It is not used in games.
 - **Opening the in-game menu.** The Switch does not hand the HOME button to applications, so the in-game menu opens with **right stick left**, or **L + R + +** held together (**L + R + −** on a single left Joy-Con). You can change this under **Settings → Button Mappings → General Mappings → Menu Toggle** (see [Button Mappings](#button-mappings)).
 - **Turbo Mode** is on the right stick by default; a single Joy-Con, which has no right stick, uses a click of its stick instead. You can choose another button under **Turbo Mode Button**.
+- **The Zapper** is aimed with the left stick, which moves the crosshair, or by touching the screen, which puts it where you touch. **A** fires and **B** inserts a coin (VS System). You can change them under Button Mappings, as for every controller.
 - **Rumble** is a short tick in the menus; see [Menu](#menu).
 
 #### Pressing HOME, sleep and closing the software

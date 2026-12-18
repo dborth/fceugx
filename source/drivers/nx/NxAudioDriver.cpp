@@ -7,6 +7,7 @@
 #include <string.h>
 #include <unistd.h>
 #include "NxAudioDriver.h"
+#include "../Platform.h"
 
 #define NX_AUDIO_THREAD_STACKSIZE (64 * 1024)
 
@@ -162,6 +163,7 @@ void NxAudioDriver::audioLoop()
 	{
 		{
 			MutexLock guard(lock);
+			applyForeground();
 			fillStream();
 			emulatorAudio->onFrame();
 			audrvUpdate(&driver);
@@ -169,6 +171,55 @@ void NxAudioDriver::audioLoop()
 
 		// One renderer frame, 5 ms
 		audrenWaitFrame();
+	}
+}
+
+// The app is not suspended when it loses the foreground (see NxPlatform::init), so audren would go on
+// playing the menu's sounds and music behind the HOME menu. They are held while it is away, every frame so
+// that a voice started meanwhile is held too, and let go again on the way back. A voice or the stream that
+// the app itself paused stays paused. The caller holds lock.
+void NxAudioDriver::applyForeground()
+{
+	if(platform->getStatus() != Status::Running)
+	{
+		backgrounded = true;
+
+		for(int i = 0; i < kSfxVoices; i++)
+		{
+			if(sfx[i].active && !sfx[i].paused)
+			{
+				audrvVoiceSetPaused(&driver, i, true);
+				sfx[i].focusPaused = true;
+			}
+		}
+
+		if(streamActive && !oggPlayer.isPaused())
+		{
+			audrvVoiceSetPaused(&driver, kStreamVoice, true);
+			streamFocusPaused = true;
+		}
+		return;
+	}
+
+	if(!backgrounded)
+		return;
+	backgrounded = false;
+
+	for(int i = 0; i < kSfxVoices; i++)
+	{
+		if(sfx[i].focusPaused)
+		{
+			sfx[i].focusPaused = false;
+			if(sfx[i].active && !sfx[i].paused)
+				audrvVoiceSetPaused(&driver, i, false);
+		}
+	}
+
+	if(streamFocusPaused)
+	{
+		streamFocusPaused = false;
+		if(streamActive && !oggPlayer.isPaused())
+			audrvVoiceSetPaused(&driver, kStreamVoice, false);
 	}
 }
 

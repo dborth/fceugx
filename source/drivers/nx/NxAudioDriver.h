@@ -61,6 +61,7 @@ class NxAudioDriver : public AudioDriver
 			AudioDriverWaveBuf waveBuf = {};
 			bool active = false;
 			bool paused = false;
+			bool focusPaused = false;   //!< held by applyForeground(), not by the app
 		};
 
 		void startThread();
@@ -68,6 +69,7 @@ class NxAudioDriver : public AudioDriver
 		static void * AudioThreadEntry(void * arg);
 		void audioLoop();
 		void fillStream();                         // caller holds lock
+		void applyForeground();                    // caller holds lock
 		bool setupVoice(int id, int channels, int sampleRate); // caller holds lock; false if audren has no free channels
 		static float toGain(int volume) { return (volume < 0 ? 0 : volume > 255 ? 255 : volume) / 255.0f; }
 
@@ -90,4 +92,6 @@ class NxAudioDriver : public AudioDriver
 		bool streamActive = false;     //!< a stream was started and has not finished or been stopped
 		int streamChannels = 2;
 		int streamVolume = 255;
+		bool backgrounded = false;       //!< the app is out of the foreground and its voices are held
+		bool streamFocusPaused = false;
 };
