@@ -2,7 +2,7 @@
 
 [github.com/dborth/fceugx](https://github.com/dborth/fceugx) — GPL licensed
 
-FCE Ultra GX is a Nintendo Entertainment System / Famicom emulator for the **Nintendo GameCube**, **Wii**, and **Wii U**, built on [FCEUX](https://fceux.com) and the shared [`libgui`](https://github.com/dborth/libgui) UI/driver framework.
+FCE Ultra GX is a Nintendo Entertainment System / Famicom emulator for the **Nintendo GameCube**, **Wii**, **Wii U**, and **Switch**, built on [FCEUX](https://fceux.com) and the shared [`libgui`](https://github.com/dborth/libgui) UI/driver framework.
 
 FCE Ultra GX is homebrew — it isn't signed by Nintendo, so your console needs to be set up to run unsigned code first. If you haven't done that yet, jump to **[Installation](#installation)** below; it links to a step-by-step guide for whichever console you have.
 
@@ -75,9 +75,10 @@ Every push builds automatically. Grab the latest continuous-integration build:
 ## Features
 
 - Based on [FCEUX](https://fceux.com) (compatible with FCEUX 2.6.6+ core behavior)
-- Wiimote, Nunchuk, Wii Classic Controller, Wii U Pro Controller, and GameCube Controller support
+- Wiimote, Nunchuk, Wii Classic Controller, Wii U Pro Controller, and GameCube Controller support, plus the Switch Pro Controller and Joy-Cons (pair, handheld, or a single Joy-Con held sideways)
 - **Wii U GamePad** support — full touch + buttons on the **native Wii U build**; buttons/sticks and display (no touch) on **vWii via Virtual Console-style injection** — see [Wii U](#wii-u)
-- Native Wii U version outputs up to **1080p**, with a **GX2 shader-based ScaleFX** upscaler built specifically for the Wii U's GPU
+- Native Wii U and Switch versions output up to **1080p**, with a **GPU shader-based ScaleFX** upscaler (GX2 on Wii U, deko3d on Switch)
+- **Switch touch screen** support in the menus, and the same game list, saves, cheats and network shares as every other version — see [Switch](#switch)
 - **1–4 player support**, plus Zapper light gun support
 - iNES (`.nes`), Famicom Disk System (`.fds`), VS System, UNIF, and NSF (NES Sound Format) ROM support
 - **Famicom 3D System** and anaglyph-game support — see [Famicom 3D System & Anaglyph Games](#famicom-3d-system--anaglyph-games)
@@ -86,7 +87,7 @@ Every push builds automatically. Grab the latest continuous-integration build:
 - Cover art / screenshot / artwork preview support
 - Save Mode: automatically resume from a Snapshot, keep the Cartridge Save, or manage everything yourself
 - Fully customizable, per-controller button mappings, including independent **Rapid Fire** bindings for A/B
-- SD, USB, DVD, and SMB network share support (modern SMB2/3 via `libsmb2` — see [Network Shares (SMB)](#network-shares-smb)), plus ZIP/7z archive loading and automatic IPS/UPS ROM patching
+- SD, USB, DVD (GameCube/Wii), and SMB network share support (modern SMB2/3 via `libsmb2` — see [Network Shares (SMB)](#network-shares-smb)), plus ZIP/7z archive loading and automatic IPS/UPS ROM patching
 - Auto-detected PAL/NTSC/Dendy timing, 16:9 widescreen correction
 - Selectable video output mode including authentic 240p on Wii / GameCube
 - A dozen curated color palettes, plus the FCEUX default
@@ -242,18 +243,60 @@ Consult the injector's own documentation/thread for anything version-specific �
 
 ### Switch
 
-A native Switch build, run as a homebrew application from the Homebrew Menu (with Atmosphere). It is a **preview**: the menus, sound, storage and the picture work, but it is new and has had little testing on real hardware.
+The Switch version is a native application that runs from the Homebrew Menu on a Switch with custom firmware (Atmosphere). It plays in both handheld and docked mode, and outputs up to **1080p**.
 
-1. Download `FCEUltraGX-Switch.zip` (above) and copy its `switch/` folder to the root of your SD card. This puts `fceugx.nro` in `switch/fceugx/`.
-2. Put your games where every other version looks for them: the `fceugx/` folder at the root of the SD card (see [All Platforms: SD Card & Folder Layout](#all-platforms-sd-card--folder-layout)).
-3. Start **FCE Ultra GX** from the Homebrew Menu. Open the Homebrew Menu by holding **R** while starting a game ("title takeover") rather than from the Album, which gives applications far less memory.
+1. Follow the **[Switch Homebrew Guide](https://switch.hacks.guide/)** to set up custom firmware and the Homebrew Menu if you haven't already. One-time setup per console.
+2. Download the Switch build (`FCEUltraGX-Switch.zip` above) and copy its `switch/` folder to the root of your SD card. This puts `fceugx.nro` in `switch/fceugx/`.
+3. Put your games in the `fceugx/` folder at the root of the SD card, as on every other version (see [All Platforms: SD Card & Folder Layout](#all-platforms-sd-card--folder-layout)).
+4. Start **FCE Ultra GX** from the Homebrew Menu. Open the Homebrew Menu by holding **R** while starting a game ("title takeover") rather than from the Album, which gives applications far less memory.
 
-What to know:
+```text
+SD:/
+├── switch/
+│   └── fceugx/
+│       └── fceugx.nro
+└── fceugx/
+    ├── settings.xml      ← created the first time you run it
+    └── roms/
+        └── ...
+```
 
-- **Controllers.** The Pro Controller, a pair of Joy-Con and handheld mode each have their own button mapping, and so does a single Joy-Con held sideways, where its four buttons are named by where they are (right is A, bottom is B, top is X, left is Y), SL and SR are L and R, and the stick moves. The touch screen works in the menus.
-- **Pressing HOME** saves, then pauses the emulator until you return. The Switch does not hand HOME to the application, so it cannot be used as an in-game button.
-- **Not there yet:** controller battery levels, and a game packed into its own app.
-- **Storage:** the SD card, up to three USB drives (FAT32 and exFAT) and SMB network shares.
+The app's own files all live in `fceugx/` on the SD card: `settings.xml`, `favorites.txt` and `recent.txt`, any [custom font](#language--custom-fonts), and the `roms/`, `saves/`, `cheats/`, `screenshots/`, `covers/` and `artwork/` folders. Nothing is written to `switch/`, so you can update FCE Ultra GX by replacing `fceugx.nro` alone.
+
+#### Controllers
+
+Every controller works in the menus and in games, and each kind has its own [button mapping](#button-mappings), set up so you can start playing without changing anything:
+
+| Controller | How it works |
+|---|---|
+| **Pro Controller** | The full set of buttons: A/B/X/Y, D-pad, L/R, ZL/ZR, +/−, and both sticks. |
+| **Joy-Con pair** (and **handheld mode**) | The same buttons and mapping as the Pro Controller. In handheld mode the console's own controls are Player 1. |
+| **A single Joy-Con** (held sideways) | Its four face buttons are named by where they are: **right is A, bottom is B, top is X, left is Y**. SL and SR are **L** and **R**, and the stick moves the pointer in the menus and acts as the D-pad in games. Start and Select are on the + (right Joy-Con) or − (left Joy-Con) button and on SR. |
+
+Up to four players can connect at once. The **controller status bar** in the menu footer shows what is connected to each player slot, with each controller's battery level beneath it.
+
+- **The touch screen** works in the menus like a pointer: tap to click, as with a mouse. It is not used in games.
+- **Opening the in-game menu.** The Switch does not hand the HOME button to applications, so the in-game menu opens with **right stick left**, or **L + R + +** held together (**L + R + −** on a single left Joy-Con). You can change this under **Settings → Button Mappings → General Mappings → Menu Toggle** (see [Button Mappings](#button-mappings)).
+- **Turbo Mode** is on the right stick by default. A single Joy-Con has no right stick, so choose another button for it under **Turbo Mode Button**.
+- **Rumble** is a short tick in the menus; see [Menu](#menu).
+
+#### Pressing HOME, sleep and closing the software
+
+Pressing **HOME**, putting the console to sleep, or opening any system overlay **saves your game** (according to your [Save Mode](#save-mode)) and pauses the emulator, with the sound off, until you return. If you then choose **Close Software** from the HOME menu, nothing more is lost: the save has already been written.
+
+Quitting FCE Ultra GX from its own **Exit** button returns you to the Homebrew Menu.
+
+#### Storage
+
+- **SD card** (FAT32 recommended). The `fceugx/` folder at its root is where everything lives.
+- **USB drives**, up to three at once (FAT32 and exFAT), connected to the dock or to the console's USB port. They can be plugged in and removed while the app is running, and each one appears in the device list as it is mounted. See [Storage](#storage).
+- **SMB network shares** over Wi-Fi or a wired adapter. The first connection brings the console's network up, which can take a few seconds. See [Network Shares (SMB)](#network-shares-smb).
+
+#### Video
+
+The picture is drawn at 1080p whether you are docked or handheld; the console scales it to the handheld screen. The **ScaleFX** and **Sharp Bilinear** upscalers and the **Scanline Overlay** are available (see [Video](#video)); the default is **Sharp Bilinear**, with **16:9** aspect ratio correction on.
+
+---
 
 ## Autoboot (Wii)
 
@@ -337,7 +380,7 @@ content/
 
 ## Initial Setup
 
-The first time you run FCE Ultra GX, it writes a new `settings.xml` next to the app (in `apps/fceugx/` on Wii/GameCube, `wiiu/apps/` on Wii U; on Switch it goes in `fceugx/` on the SD card root instead) to store your configuration. On launch it auto-detects your storage device and drops you straight into the [game list](#game-list) — highlight a game and press **A** to load it with default settings, or head into **Settings** first to configure things to your liking.
+The first time you run FCE Ultra GX, it writes a new `settings.xml` next to the app (in `apps/fceugx/` on Wii, `wiiu/apps/fceugx/` on Wii U, and `fceugx/` on the SD card root on GameCube and Switch) to store your configuration. On launch it auto-detects your storage device and drops you straight into the [game list](#game-list) — highlight a game and press **A** to load it with default settings, or head into **Settings** first to configure things to your liking.
 
 ## Configuration
 
@@ -345,7 +388,7 @@ Press **A** on the **Settings** box from the main menu to open the settings scre
 
 ### Button Mappings
 
-Configure the **NES Controller** and **Zapper** independently, each against whichever input devices you have connected (GameCube Controller, Wiimote, Nunchuk+Wiimote, Classic Controller, Wii U Pro Controller, Wii U GamePad). Pick a device to configure, then click each button in turn — FCE Ultra GX will prompt you to press the physical button you want assigned to it. Sensible defaults are already set for every supported input device, so you generally only need this screen if you want something different.
+Configure the **NES Controller** and **Zapper** independently, each against whichever input devices you have connected (GameCube Controller, Wiimote, Nunchuk+Wiimote, Classic Controller, Wii U Pro Controller, Wii U GamePad; on Switch: Pro Controller, Joy-Cons (pair or handheld), a single left Joy-Con, and a single right Joy-Con). Pick a device to configure, then click each button in turn — FCE Ultra GX will prompt you to press the physical button you want assigned to it. Sensible defaults are already set for every supported input device, so you generally only need this screen if you want something different.
 
 The NES Controller's mappable buttons include the usual **B / A / Select / Start / D-pad**, independent **B (Rapid) / A (Rapid)** bindings for per-button auto-fire (see [Turbo Mode & Rapid Fire](#turbo-mode--rapid-fire)), and a combined **Insert Coin / Switch Disk** button that does VS System coin-insert or FDS disk-switching depending on what's loaded. The Zapper's mappable inputs are **Fire** and **Insert Coin**.
 
@@ -354,8 +397,8 @@ The **General Mappings** screen (reached from Button Mappings) also lets you con
 | Option | What it does |
 |---|---|
 | **Turbo Mode** | On/off |
-| **Turbo Mode Button** | Which button/combo triggers Turbo Mode while held (see [Turbo Mode & Rapid Fire](#turbo-mode--rapid-fire)) |
-| **Menu Toggle** | Which button/combo brings up the in-game menu |
+| **Turbo Mode Button** | Which button/combo triggers Turbo Mode while held (see [Turbo Mode & Rapid Fire](#turbo-mode--rapid-fire)); the default is the right stick |
+| **Menu Toggle** | Which button/combo brings up the in-game menu. The default accepts all of them: **Home**, **right stick left**, **L + R + Start/+**, and on Wiimotes **1 + 2 + +**. Home does not exist on Switch, where the other combinations are used (a single left Joy-Con uses **L + R + −**) |
 
 ### Video
 
@@ -365,7 +408,7 @@ The **General Mappings** screen (reached from Button Mappings) also lets you con
 | **Aspect Ratio Correction** | None, 16:9 |
 | **Cropping** | Off, Vertical, Horizontal, Both — hides overscan pixels the original hardware output but most TVs never showed |
 | **Palette** | Default (FCEUX built-in), plus 11 curated presets: Digital Prime, Smooth, PVM Style D93, Composite Direct, Magnum, NES Classic, PC-10, Sony CXA, Wavebeam, PAL, Restored Wii VC, and Wii Virtual Console |
-| **Bilinear Filtering** | On/Off — has no effect when Sharp Bilinear is selected as the Wii U or Switch upscaling filter, since that filter does its own filtering |
+| **Bilinear Filtering** | On/Off — has no effect when Sharp Bilinear is selected as the Wii U or Switch upscaling filter (the setting shows **N/A**), since that filter does its own filtering |
 | **Hardware Softening** *(GameCube/Wii only)* | Off, Auto, Sharp, Soft |
 | **Upscaling** | GameCube/Wii: None, hq2x, hq2x Soft, hq2x Bold, Scale2x, 2xBR, 2xBR-lv1, DDT · Wii U and Switch: None, ScaleFX, Sharp Bilinear |
 | **Scanline Overlay** | On/Off |
@@ -384,7 +427,7 @@ The **General Mappings** screen (reached from Button Mappings) also lets you con
 
 | Option | Options |
 |---|---|
-| **Load Device** | SD, USB, DVD, Network, Auto |
+| **Load Device** | SD, USB, DVD, Network, Auto (DVD is GameCube/Wii only) |
 | **Save Device** | SD, USB, Network, Auto |
 | **Load Folder** | Opens an on-screen keyboard to set a custom ROM folder |
 | **Save Folder** | Opens an on-screen keyboard to set a custom save folder |
@@ -399,17 +442,17 @@ Which saves are written and loaded for you automatically is set by the **Save Mo
 
 | Option | Options |
 |---|---|
-| **Exit Action** | Return to Loader, Return to Wii Menu, Power Off |
-| **Wiimote Orientation** | Vertical, Horizontal — only for a Wiimote with nothing plugged into it; with a Nunchuk, Classic Controller or other extension it is always vertical |
+| **Exit Action** *(GameCube/Wii only)* | Return to Loader, Return to Wii Menu, Power Off. On Wii U and Switch there is nothing to choose: exiting returns to the Wii U Menu or the Homebrew Menu |
+| **Wiimote Orientation** *(Wii and Wii U only)* | Vertical, Horizontal — only for a Wiimote with nothing plugged into it; with a Nunchuk, Classic Controller or other extension it is always vertical |
 | **Music Volume** / **Sound Effects Volume** | |
-| **Rumble** | Enabled/Disabled — on Wii U, the GamePad uses a shorter, reduced-amplitude pattern than the Wiimote |
+| **Rumble** | Enabled/Disabled — a short tick as you move through the menus. On Wii U, the GamePad uses a shorter, reduced-amplitude pattern than the Wiimote; on Switch it is a light tick in the controller's HD rumble |
 | **Language** | See [Language & Custom Fonts](#language--custom-fonts) |
 | **Preview Image** | See [Artwork](#artwork) |
 | **Game List View** | List, Cover Flow, Grid — see [Layouts](#layouts) |
 
 ### Language & Custom Fonts
 
-Set the menu language under **Settings → Menu → Language**. Supported: English, Japanese, German, French, Spanish, Italian, Dutch, Chinese (Simplified), Korean, Portuguese, Brazilian Portuguese, Catalan, Turkish, and Swedish.
+Set the menu language under **Settings → Menu → Language**. Supported: English, Japanese, German, French, Spanish, Italian, Dutch, Chinese (Simplified), Korean, Portuguese, Brazilian Portuguese, Catalan, Turkish, and Swedish. On Wii U and Switch the menu starts in the console's own system language.
 
 The built-in font only covers Latin-script languages. For **Japanese, Korean, or Chinese**, you also need to supply a matching font file yourself — this repository ships them in the [`fonts/`](https://github.com/dborth/fceugx/tree/master/fonts) folder:
 
@@ -419,9 +462,9 @@ The built-in font only covers Latin-script languages. For **Japanese, Korean, or
 | Korean | `ko.ttf` |
 | Chinese (Simplified) | `zh.ttf` |
 
-Copy the matching `.ttf` into your app folder — `apps/fceugx/` on Wii, or `fceugx/` on the SD card root on Wii U (the same folder as `settings.xml`) — then select that language from the menu; it switches fonts automatically once both are in place.
+Copy the matching `.ttf` into your app folder (the same folder as `settings.xml`) — `apps/fceugx/` on Wii, `wiiu/apps/fceugx/` on Wii U, or `fceugx/` on the SD card root on Switch — then select that language from the menu; it switches fonts automatically once both are in place. On Wii U and Switch the app also looks in `fceugx/` on the SD card root.
 
-> This is a **Wii and Wii U only** feature — the GameCube build can't load external fonts, so Japanese/Korean/Chinese text won't render correctly there.
+> This works on **Wii, Wii U and Switch**. The GameCube build can't load external fonts, so Japanese/Korean/Chinese text won't render correctly there.
 
 ### Artwork
 
@@ -471,19 +514,22 @@ Switch layouts with the view button (see [Controls](#controls)), by clicking one
 |---|---|---|---|---|
 | GameCube controller | **A** | **Start** | **L** / **R** | **Y** |
 | Wii Classic Controller, Wii U Pro Controller, Wii U GamePad | **A** | **+** | **L** / **R** | **Y** |
+| Switch Pro Controller, Joy-Con pair, handheld | **A** | **+** | **L** / **R** | **Y** |
+| A single right Joy-Con (sideways) | its right button (**A**) | **+** | **SL** / **SR** | its left button (**Y**) |
+| A single left Joy-Con (sideways) | its right button (**A**) | **−** | **SL** / **SR** | its left button (**Y**) |
 | Wiimote | **A** | **+** | **1** / **-** | **2** |
 | Wiimote with a Nunchuk | **A** | **+** | **C** / **-** | **2** |
 | Wiimote held sideways | **2** | **+** | (none) / **-** | click the icons |
-| Wii U GamePad touch | tap | — | tap a tab | tap the icons |
+| Wii U GamePad or Switch touch screen | tap | — | tap a tab | tap the icons |
 
 - **Up / Down** move through the list. In the List layout, **Left / Right** turn the page; in Cover Flow they move along the covers; in Grid they move in all four directions. The left analog stick moves the pointer instead.
 - **-** also steps to the next mode on any controller that has it.
 - A sideways Wiimote's 1 and 2 are its B and A, so they are never used for anything else on that page; with a Wiimote held sideways, change the layout with the pointer, or under Settings.
-- A pointer or touch can always click a row or cover, a tab, the layout icons, the scroll bar, **Settings** and **Exit**. **Home** exits (on Wii U it opens the Wii U menu overlay).
+- A pointer or touch can always click a row or cover, a tab, the layout icons, the scroll bar, **Settings** and **Exit**. **Home** exits (on Wii U it opens the Wii U menu overlay); the Switch has no Home for applications, so use **Exit**.
 
 ### Favorites
 
-Press the favorite button (**+**, **Start** on GameCube) on a game in the list to add it to your favorites, and again to remove it. A favorite has a star at the right end of its row. Folders and files inside a 7z archive can't be favorites; the 7z itself can.
+Press the favorite button (**+**, **Start** on GameCube, **−** on a single left Joy-Con) on a game in the list to add it to your favorites, and again to remove it. A favorite has a star at the right end of its row. Folders and files inside a 7z archive can't be favorites; the 7z itself can.
 
 In **Favorites** the favorite button removes the highlighted entry. In **Recent** it adds or removes a favorite.
 
@@ -491,7 +537,7 @@ The lists are kept in `favorites.txt` (up to 300 favorites) and `recent.txt` nex
 
 ## Gameplay
 
-Press **Home** while playing to open the in-game menu (Saves, Button Mappings, Reset, Controller, Game Settings). Select **Main Menu** to return to the [game list](#game-list), or **Close** to resume play.
+Press **Home** while playing to open the in-game menu (Saves, Button Mappings, Reset, Controller, Game Settings). Where a controller has no Home button — on the Switch, any controller — push the **right stick left** or hold **L + R + Start/+** instead (see **Menu Toggle** under [Button Mappings](#button-mappings)). Select **Main Menu** to return to the [game list](#game-list), or **Close** to resume play.
 
 - **Saves** manages your Snapshots and the game's Cartridge Save, and sets the Save Mode (see [Saves](#saves)).
 - **Button Mappings** opens the [button mapping](#button-mappings) screen.
@@ -501,7 +547,7 @@ Press **Home** while playing to open the in-game menu (Saves, Button Mappings, R
 
 ## Saves
 
-FCE Ultra GX has two kinds of saves: the **Cartridge Save**, the game's own in-game save (only applicable to games that have one), and **Snapshots**, which capture exactly where you are and let you resume later. Open **Saves** from the in-game menu (press **Home** while playing) to manage them. See [Importing and Exporting Cartridge Saves](#importing-and-exporting-cartridge-saves) for moving saves to or from other platforms.
+FCE Ultra GX has two kinds of saves: the **Cartridge Save**, the game's own in-game save (only applicable to games that have one), and **Snapshots**, which capture exactly where you are and let you resume later. Open **Saves** from the in-game menu (see [Gameplay](#gameplay)) to manage them. See [Importing and Exporting Cartridge Saves](#importing-and-exporting-cartridge-saves) for moving saves to or from other platforms.
 
 ### Save Mode
 
@@ -530,7 +576,7 @@ FCE Ultra GX also supports **Game Genie** codes, which need a Game Genie patch R
 
 FCE Ultra GX has two distinct speed-up features that are easy to mix up:
 
-- **Turbo Mode** roughly doubles overall playback speed while active — game logic, scrolling, everything. It's remappable — set which button or combo triggers it under **Settings → Button Mappings → General Mappings → Turbo Mode Button** — and can be disabled entirely from the same screen. Hold the assigned button to run at double speed; release it to return to normal playback.
+- **Turbo Mode** roughly doubles overall playback speed while active — game logic, scrolling, everything. It's remappable — set which button or combo triggers it under **Settings → Button Mappings → General Mappings → Turbo Mode Button** (the default is the right stick) — and can be disabled entirely from the same screen. Hold the assigned button to run at double speed; release it to return to normal playback.
 - **Rapid Fire** (the classic NES-style "turbo" feature) only affects a single button — **B (Rapid)** and **A (Rapid)** are separate bindings under [Button Mappings](#button-mappings) that auto-fire that specific button for as long as it's held, at normal game speed. This is the equivalent of a third-party "turbo controller," useful for shooters and other rapid-tap games, and has nothing to do with overall playback speed.
 
 ## Famicom Disk System (FDS)
@@ -558,9 +604,9 @@ FCE Ultra GX can load `.sav` Cartridge Saves created by FCEUX (or compatible emu
 
 ## Building from Source
 
-FCE Ultra GX builds for GameCube, Wii and Wii U from this one repository. The toolchain
-and dependencies (devkitPro, `libogc2` or `wut`, and `libsmb2`, `libmocha` and
-`libdvm` built from source) are the same for every project that uses libgui,
+FCE Ultra GX builds for GameCube, Wii, Wii U and Switch from this one repository. The toolchain
+and dependencies (devkitPro, `libogc2`, `wut` or `libnx`, and `libsmb2`, `libmocha`,
+`libdvm` and `libusbhsfs` built from source) are the same for every project that uses libgui,
 so they are documented once in the
 **[libgui Building guide](https://github.com/dborth/libgui/blob/master/doc/building.md)**.
 Follow it through to the end of the dependency steps, then:
@@ -571,11 +617,16 @@ cd fceugx
 make -f Makefile.wii -j3     # Wii      -> executables/fceugx-wii.dol
 make -f Makefile.gc -j3      # GameCube -> executables/fceugx-gc.dol
 make -f Makefile.wiiu -j3    # Wii U    -> executables/fceugx-wiiu.wuhb
+make -f Makefile.switch -j3  # Switch   -> executables/fceugx-switch.nro
 ```
 
-Besides the libgui dependencies, FCE Ultra GX also needs `ppc-mxml`. This
-repository's `.github/workflows/build.yml` is a working reference for the full
-build.
+Besides the libgui dependencies, FCE Ultra GX also needs `mxml`. On GameCube, Wii
+and Wii U that is the `ppc-mxml` package. devkitPro has no mxml package for the
+Switch, so build it from source with `bash .github/scripts/build-mxml-switch.sh`.
+The Switch build also needs GNU gettext (`msgfmt`) for the language files, and its
+USB support comes from `libusbhsfs`; build with `NX_USB_STORAGE=0` to leave USB out.
+This repository's `.github/workflows/build.yml` is a working reference for the full
+build; for Switch it uses the `devkitpro/devkita64` container.
 
 ## Credits
 
@@ -597,6 +648,7 @@ build.
 - [FCEUX](https://fceux.com) — the core FCE Ultra GX is built on
 - [Wii Homebrew Guide](https://wii.hacks.guide/)
 - [Wii U Homebrew Guide](https://wiiu.hacks.guide/)
+- [Switch Homebrew Guide](https://switch.hacks.guide/)
 - [gc-forever.com — GameCube homebrew/hardware hub](https://www.gc-forever.com/)
 - [Swiss](https://github.com/emukidid/swiss-gc) — the recommended GameCube loader
 - [TeconMoon's WiiVC Injector Mod](https://github.com/Rodrigo-Matsuura/MoonWiiVCInjector/releases)
