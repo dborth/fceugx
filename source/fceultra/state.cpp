@@ -128,6 +128,20 @@ SFORMAT SFCPUC[]={
 
 void foo(uint8* test) { (void)test; }
 
+/*
+ * Byte order of multi-byte state fields (the ones flagged RLSB).
+ *
+ * The chunk headers are always little endian, but the fields themselves are
+ * stored big endian by every FCE Ultra GX build, so snapshots can be moved
+ * between GameCube, Wii, Wii U and Switch. That is what the big endian builds
+ * have always written: FlipByteOrder() used to leave its input unchanged, so
+ * they saved their native values. They need no swapping, and swapping them now
+ * would make every existing snapshot unreadable. Little endian targets (the
+ * Switch) swap on the way in and out instead.
+ *
+ * (Upstream FCEUX stores these fields little endian, so FCE Ultra GX snapshots
+ * are not interchangeable with desktop FCEUX.)
+ */
 static int SubWrite(EMUFILE* os, SFORMAT *sf)
 {
 	uint32 acc=0;
@@ -153,7 +167,7 @@ static int SubWrite(EMUFILE* os, SFORMAT *sf)
 			os->fwrite(sf->desc,4);
 			write32le(sf->s&(~FCEUSTATE_FLAGS),os);
 
-#ifdef FCEU_BIG_ENDIAN
+#ifdef FCEU_LITTLE_ENDIAN
 			if(sf->s&RLSB)
 				FlipByteOrder((uint8*)sf->v,sf->s&(~FCEUSTATE_FLAGS));
 #endif
@@ -164,7 +178,7 @@ static int SubWrite(EMUFILE* os, SFORMAT *sf)
 				os->fwrite((char*)sf->v,sf->s&(~FCEUSTATE_FLAGS));
 
 			//Now restore the original byte order.
-#ifdef FCEU_BIG_ENDIAN
+#ifdef FCEU_LITTLE_ENDIAN
 			if(sf->s&RLSB)
 				FlipByteOrder((uint8*)sf->v,sf->s&(~FCEUSTATE_FLAGS));
 #endif
@@ -232,7 +246,7 @@ static bool ReadStateChunk(EMUFILE* is, SFORMAT *sf, int size)
 			else
 				is->fread((char *)tmp->v,tmp->s&(~FCEUSTATE_FLAGS));
 
-#ifdef FCEU_BIG_ENDIAN
+#ifdef FCEU_LITTLE_ENDIAN
 			if(tmp->s&RLSB)
 				FlipByteOrder((uint8*)tmp->v,tmp->s&(~FCEUSTATE_FLAGS));
 #endif

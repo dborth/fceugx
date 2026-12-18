@@ -60,6 +60,9 @@ void FlipByteOrder(uint8 *src, uint32 count)
 
 	if((count&1) || !count)        return;         /* This shouldn't happen. */
 
+	// Swap each pair once: count/2 swaps. (The loop used to run count times,
+	// which swapped every pair twice and left the bytes exactly as they were.)
+	count>>=1;
 	while(count--)
 	{
 		uint8 tmp;
