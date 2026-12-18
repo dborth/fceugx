@@ -264,7 +264,7 @@ jobs:
           (cd dist && sha256sum *.zip)
           echo
           echo "== binaries inside the zips =="
-          (cd dist && find . -mindepth 2 -type f \( -name '*.dol' -o -name '*.wuhb' \) -exec sha256sum {} \;)
+          (cd dist && find . -mindepth 2 -type f \( -name '*.dol' -o -name '*.wuhb' -o -name '*.nro' \) -exec sha256sum {} \;)
         } | tee checksums/release-checksums.txt
 
     - name: Upload release checksums

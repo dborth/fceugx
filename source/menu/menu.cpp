@@ -1699,7 +1699,7 @@ static int MenuGameSelection()
 			applyBrowserView(EmuSettings.browserView);
 		}
 
-		if(favoriteBtn.getState() == STATE::CLICKED)
+		if(favoriteBtn.getState() == STATE::CLICKED || ListFavoriteAltPressed())
 		{
 			favoriteBtn.resetState();
 
@@ -3746,7 +3746,11 @@ static int MenuSettingsGeneralMappings()
 			switch(EmuSettings.turboModeButton)
 			{
 				case 0:
+#ifdef __SWITCH__
+					sprintf (options.value[1], "Default (Right Stick / Joy-Con Stick Click)"); break;
+#else
 					sprintf (options.value[1], "Default (Right Stick)"); break;
+#endif
 				case 1:
 					sprintf (options.value[1], "A"); break;
 				case 2:
@@ -3782,9 +3786,17 @@ static int MenuSettingsGeneralMappings()
 				case 0:
 					sprintf (options.value[2], "Default (All Enabled)"); break;
 				case 1:
+#ifdef __SWITCH__
+					sprintf (options.value[2], "Right Stick"); break; // the Switch has no Home to give
+#else
 					sprintf (options.value[2], "Home / Right Stick"); break;
+#endif
 				case 2:
+#ifdef __SWITCH__
+					sprintf (options.value[2], "L+R+Plus"); break;
+#else
 					sprintf (options.value[2], "L+R+Start / 1+2+Plus"); break;
+#endif
 			}
 
 			optionBrowser.triggerUpdate();
@@ -4367,7 +4379,7 @@ static void GetFontFilePath(char *filepath, size_t size, const char *fontName)
 		return;
 
 #ifdef __SWITCH__
-	static const char * const folders[] = { "switch/" APPFOLDER, APPFOLDER };
+	static const char * const folders[] = { APPFOLDER };
 #else
 	static const char * const folders[] = { "wiiu/apps/" APPFOLDER, APPFOLDER };
 #endif
@@ -4576,6 +4588,8 @@ static int MenuSettingsMenu()
 			options.name[1][0] = 0; // Wiimote
 			options.name[2][0] = 0; // Music
 			options.name[3][0] = 0; // Sound Effects
+			#elif defined(__SWITCH__)
+			options.name[1][0] = 0; // Wiimote: there are none
 			#endif
 
 			if (EmuSettings.wiimoteOrientation == WIIMOTE_ORIENTATION_HORIZONTAL)

@@ -504,7 +504,11 @@ bool IsTurboModeInputPressed()
 	switch(EmuSettings.turboModeButton)
 	{
 		case TURBO_BUTTON_RSTICK:
-			return (pad.substickX > 0.55f);
+			if (pad.substickX > 0.55f)
+				return true;
+			// A single Joy-Con has no right stick: its stick click stands in
+			return (pad.hw_connected[INPUT_HW_SWITCH_JOYCON_L] && (pad.hw_buttons_h[INPUT_HW_SWITCH_JOYCON_L] & INPUT_THUMB_L)) ||
+				(pad.hw_connected[INPUT_HW_SWITCH_JOYCON_R] && (pad.hw_buttons_h[INPUT_HW_SWITCH_JOYCON_R] & INPUT_THUMB_L));
 		case TURBO_BUTTON_A:
 			return (pad.buttons_h & INPUT_BTN_A);
 		case TURBO_BUTTON_B:

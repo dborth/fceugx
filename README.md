@@ -277,7 +277,7 @@ Up to four players can connect at once. The **controller status bar** in the men
 
 - **The touch screen** works in the menus like a pointer: tap to click, as with a mouse. It is not used in games.
 - **Opening the in-game menu.** The Switch does not hand the HOME button to applications, so the in-game menu opens with **right stick left**, or **L + R + +** held together (**L + R + −** on a single left Joy-Con). You can change this under **Settings → Button Mappings → General Mappings → Menu Toggle** (see [Button Mappings](#button-mappings)).
-- **Turbo Mode** is on the right stick by default. A single Joy-Con has no right stick, so choose another button for it under **Turbo Mode Button**.
+- **Turbo Mode** is on the right stick by default; a single Joy-Con, which has no right stick, uses a click of its stick instead. You can choose another button under **Turbo Mode Button**.
 - **Rumble** is a short tick in the menus; see [Menu](#menu).
 
 #### Pressing HOME, sleep and closing the software
@@ -397,7 +397,7 @@ The **General Mappings** screen (reached from Button Mappings) also lets you con
 | Option | What it does |
 |---|---|
 | **Turbo Mode** | On/off |
-| **Turbo Mode Button** | Which button/combo triggers Turbo Mode while held (see [Turbo Mode & Rapid Fire](#turbo-mode--rapid-fire)); the default is the right stick |
+| **Turbo Mode Button** | Which button/combo triggers Turbo Mode while held (see [Turbo Mode & Rapid Fire](#turbo-mode--rapid-fire)); the default is the right stick (a click of the stick on a single Joy-Con) |
 | **Menu Toggle** | Which button/combo brings up the in-game menu. The default accepts all of them: **Home**, **right stick left**, **L + R + Start/+**, and on Wiimotes **1 + 2 + +**. Home does not exist on Switch, where the other combinations are used (a single left Joy-Con uses **L + R + −**) |
 
 ### Video
@@ -516,7 +516,7 @@ Switch layouts with the view button (see [Controls](#controls)), by clicking one
 | Wii Classic Controller, Wii U Pro Controller, Wii U GamePad | **A** | **+** | **L** / **R** | **Y** |
 | Switch Pro Controller, Joy-Con pair, handheld | **A** | **+** | **L** / **R** | **Y** |
 | A single right Joy-Con (sideways) | its right button (**A**) | **+** | **SL** / **SR** | its left button (**Y**) |
-| A single left Joy-Con (sideways) | its right button (**A**) | **−** | **SL** / **SR** | its left button (**Y**) |
+| A single left Joy-Con (sideways) | its right button (**A**) | its top button (**X**) | **SL** / **SR** | its left button (**Y**) |
 | Wiimote | **A** | **+** | **1** / **-** | **2** |
 | Wiimote with a Nunchuk | **A** | **+** | **C** / **-** | **2** |
 | Wiimote held sideways | **2** | **+** | (none) / **-** | click the icons |
@@ -529,7 +529,7 @@ Switch layouts with the view button (see [Controls](#controls)), by clicking one
 
 ### Favorites
 
-Press the favorite button (**+**, **Start** on GameCube, **−** on a single left Joy-Con) on a game in the list to add it to your favorites, and again to remove it. A favorite has a star at the right end of its row. Folders and files inside a 7z archive can't be favorites; the 7z itself can.
+Press the favorite button (**+**, **Start** on GameCube, **X** on a single left Joy-Con, which has no +) on a game in the list to add it to your favorites, and again to remove it. A favorite has a star at the right end of its row. Folders and files inside a 7z archive can't be favorites; the 7z itself can.
 
 In **Favorites** the favorite button removes the highlighted entry. In **Recent** it adds or removes a favorite.
 
@@ -576,7 +576,7 @@ FCE Ultra GX also supports **Game Genie** codes, which need a Game Genie patch R
 
 FCE Ultra GX has two distinct speed-up features that are easy to mix up:
 
-- **Turbo Mode** roughly doubles overall playback speed while active — game logic, scrolling, everything. It's remappable — set which button or combo triggers it under **Settings → Button Mappings → General Mappings → Turbo Mode Button** (the default is the right stick) — and can be disabled entirely from the same screen. Hold the assigned button to run at double speed; release it to return to normal playback.
+- **Turbo Mode** roughly doubles overall playback speed while active — game logic, scrolling, everything. It's remappable — set which button or combo triggers it under **Settings → Button Mappings → General Mappings → Turbo Mode Button** (the default is the right stick, or a click of the stick on a single Joy-Con) — and can be disabled entirely from the same screen. Hold the assigned button to run at double speed; release it to return to normal playback.
 - **Rapid Fire** (the classic NES-style "turbo" feature) only affects a single button — **B (Rapid)** and **A (Rapid)** are separate bindings under [Button Mappings](#button-mappings) that auto-fire that specific button for as long as it's held, at normal game speed. This is the equivalent of a third-party "turbo controller," useful for shooters and other rapid-tap games, and has nothing to do with overall playback speed.
 
 ## Famicom Disk System (FDS)

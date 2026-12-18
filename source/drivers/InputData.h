@@ -69,8 +69,8 @@ struct InputPadData {
 	bool isTouch;       // True if input is direct touch (VPad) vs IR pointer
 
 	bool     hw_connected[INPUT_HW_MAX];
-	uint32_t hw_battery_level[INPUT_HW_MAX]; // 0-100, per profile: only Wiimote (any KPAD/WPAD device) and DRC fill it
-	bool     hw_charging[INPUT_HW_MAX];      // GamePad plugged in / charging
+	uint32_t hw_battery_level[INPUT_HW_MAX]; // 0-100, per profile: Wiimote (any KPAD/WPAD device), DRC and the Switch controllers fill it
+	bool     hw_charging[INPUT_HW_MAX];      // GamePad or Switch controller plugged in / charging
 	uint32_t hw_buttons_d[INPUT_HW_MAX];
 	uint32_t hw_buttons_h[INPUT_HW_MAX];
 	uint32_t hw_buttons_r[INPUT_HW_MAX];

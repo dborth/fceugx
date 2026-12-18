@@ -107,6 +107,35 @@ static uint32_t ProfileFor(const PadState& pad) {
 	return INPUT_HW_SWITCH_PRO;
 }
 
+// A controller's battery as 0-100 (libnx reports 0-4) and whether it is charging. A pair of Joy-Con, or the
+// console's own controls in handheld mode, are two batteries: the lower one is shown, and the pair is charging
+// only when both are
+static void ReadBattery(const PadState& pad, int channel, uint32_t hw, uint32_t& level, bool& charging) {
+	HidPowerInfo first = {}, second = {};
+	bool pair = false;
+
+	if (padIsHandheld(&pad)) {
+		hidGetNpadPowerInfoSplit(HidNpadIdType_Handheld, &first, &second);
+		pair = true;
+	} else {
+		const HidNpadIdType id = (HidNpadIdType)(HidNpadIdType_No1 + channel);
+		if (hw == INPUT_HW_SWITCH_JOYCONS) {
+			hidGetNpadPowerInfoSplit(id, &first, &second);
+			pair = true;
+		} else {
+			hidGetNpadPowerInfoSingle(id, &first);
+		}
+	}
+
+	u32 battery = first.battery_level;
+	charging = first.is_charging;
+	if (pair) {
+		if (second.battery_level < battery) battery = second.battery_level;
+		charging = first.is_charging && second.is_charging;
+	}
+	level = (battery > 4 ? 4 : battery) * 25;
+}
+
 NxInputDriver::NxInputDriver()
 	: touchedPrev(false), touchReady(false)
 {
@@ -244,6 +273,7 @@ void NxInputDriver::update() {
 			else if (hw == INPUT_HW_SWITCH_JOYCON_R) map = MapJoyConRight;
 
 			padData.hw_connected[hw] = true;
+			ReadBattery(pad, i, hw, padData.hw_battery_level[hw], padData.hw_charging[hw]);
 			padData.hw_buttons_d[hw] = map(padGetButtonsDown(&pad));
 			padData.hw_buttons_h[hw] = map(padGetButtons(&pad));
 			padData.hw_buttons_r[hw] = map(padGetButtonsUp(&pad));

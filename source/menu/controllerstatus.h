@@ -124,7 +124,19 @@ class ControllerStatus
 
 				// Every Wiimote-based controller reports the battery of the Wiimote it rides on
 				bool hasBattery = (kind == WIIMOTE || kind == NUNCHUK || kind == CLASSIC || kind == PRO);
-				apply(*badge[b++], kind, hasBattery ? Segments(pad.hw_battery_level[INPUT_HW_WIIMOTE]) : -1, false);
+				int batteryHw = INPUT_HW_WIIMOTE;
+				bool charging = false;
+#ifdef __SWITCH__
+				// A Switch controller reports its own battery (the lower of the two, for a pair)
+				if(kind >= SWITCH_PRO && kind <= JOYCON_R)
+				{
+					hasBattery = true;
+					batteryHw = (kind == SWITCH_PRO) ? INPUT_HW_SWITCH_PRO : (kind == JOYCONS) ? INPUT_HW_SWITCH_JOYCONS :
+						(kind == JOYCON_L) ? INPUT_HW_SWITCH_JOYCON_L : INPUT_HW_SWITCH_JOYCON_R;
+					charging = pad.hw_charging[batteryHw];
+				}
+#endif
+				apply(*badge[b++], kind, hasBattery ? Segments(pad.hw_battery_level[batteryHw]) : -1, charging);
 			}
 		}
 
