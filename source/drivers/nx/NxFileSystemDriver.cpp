@@ -163,8 +163,19 @@ void NxFileSystemDriver::invalidateStorageDevice(int deviceId)
 		return;
 	}
 
-	// SD never goes away. A USB slot is re-evaluated by the next poll, which asks libusbhsfs
-	// what is mounted; it has no per-device remount to trigger from here.
+	const int idx = findDeviceIndex(deviceId);
+	if(idx < slotUSB1 || idx > slotUSB3)
+		return; // SD never goes away, and anything else is not ours
+
+	// libusbhsfs has no per-device remount (usbHsFsUnmountDevice() stops the drive until it is
+	// plugged in again), so the filesystem itself is left alone. The slot is released instead, as
+	// on the other platforms: the device list stops showing it at once, and the next poll takes
+	// the filesystem back if libusbhsfs still has it mounted. A drive that was just pulled is
+	// therefore gone immediately, and one that hiccuped is back within a poll.
+	NxDeviceState & slot = devices[idx];
+	slot.isMounted = slot.isPresent = false;
+	slot.prefix[0] = slot.volumeLabel[0] = '\0';
+	slot.usbInterfaceId = -1;
 }
 
 void NxFileSystemDriver::pollStorageDevices(int removedIds[MAX_STORAGE_DEVICES], int & outRemovedCount, bool & deviceListChanged)

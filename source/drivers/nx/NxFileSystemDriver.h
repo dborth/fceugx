@@ -30,8 +30,10 @@ struct NxDeviceState
 //! exposed as USB, USB2 and USB3, in the order they were attached, and a slot is freed when its
 //! filesystem goes away. Without NX_USB_STORAGE the USB slots simply never appear.
 //!
-//! Unlike the Wii U, the mount name is chosen by the library and counts up as drives come and
-//! go, so a USB path saved in one session is not guaranteed to name the same slot in the next.
+//! Unlike the Wii U, the mount name is chosen by the library, which gives each filesystem the
+//! lowest number not in use, so a USB path saved in one session is not guaranteed to name the
+//! same slot in the next. libusbhsfs cannot remount a single drive, so invalidateStorageDevice()
+//! releases a USB slot instead and the next poll takes the filesystem back if it is still there.
 //!
 //! The volume label shown for a USB drive is its product name: libusbhsfs does not report the
 //! filesystem's own label.
