@@ -1,5 +1,5 @@
 /****************************************************************************
- * Platform Abstraction Layer (Nintendo Switch driver)
+ * Platform Abstraction Layer (Switch driver)
  * Daryl Borth 2026
  * NxPlatform.cpp
  ***************************************************************************/
@@ -195,7 +195,7 @@ SystemEvent NxPlatform::getSystemEvent()
 const char* NxPlatform::getConsoleDetails()
 {
 	static char description[64];
-	snprintf(description, sizeof(description), "Nintendo Switch (%s)", docked ? "docked" : "handheld");
+	snprintf(description, sizeof(description), "Switch (%s)", docked ? "docked" : "handheld");
 	return description;
 }
 

@@ -1,5 +1,5 @@
 /****************************************************************************
- * Platform Abstraction Layer (Nintendo Switch driver)
+ * Platform Abstraction Layer (Switch driver)
  * Daryl Borth 2026
  * NxPlatform.h
  ***************************************************************************/
@@ -15,7 +15,7 @@
 #include "NxLoggerUdp.h"
 #include "../LoggerFile.h"
 
-//!Nintendo Switch Platform: libnx applet lifecycle plus the Nx driver set.
+//!Switch Platform: libnx applet lifecycle plus the Nx driver set.
 //!Runs as a homebrew .nro, launched from the Homebrew Menu.
 //!\ingroup grp_nx
 class NxPlatform : public Platform

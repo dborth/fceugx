@@ -1,12 +1,12 @@
 /****************************************************************************
- * Platform Abstraction Layer (Nintendo Switch driver)
+ * Platform Abstraction Layer (Switch driver)
  * Daryl Borth 2026
  * NxThreadDriver.h
  ***************************************************************************/
 #pragma once
 #include "../ThreadDriver.h"
 
-//!Nintendo Switch ThreadDriver, built on libnx's Thread, Mutex and CondVar.
+//!Switch ThreadDriver, built on libnx's Thread, Mutex and CondVar.
 //!\ingroup grp_nx
 class NxThreadDriver : public ThreadDriver
 {

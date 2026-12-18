@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build and install mxml for Nintendo Switch homebrew.
+# Build and install mxml for Switch homebrew.
 #
 # devkitPro packages mxml only for PowerPC (ppc-mxml), not for Switch, so
 # fceugx's Switch build has to provide it. This mirrors the ppc-mxml PKGBUILD

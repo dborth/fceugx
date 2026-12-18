@@ -1,5 +1,5 @@
 /****************************************************************************
- * Platform Abstraction Layer (Nintendo Switch driver)
+ * Platform Abstraction Layer (Switch driver)
  * Daryl Borth 2026
  * NxSwitch.h
  *
