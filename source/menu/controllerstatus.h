@@ -18,8 +18,8 @@
  *
  * A Classic Controller, Pro Controller or Nunchuk is shown instead of the
  * Wiimote it rides on, with that Wiimote's battery below it. Controllers that
- * have no battery to report (GameCube pads) show the icon alone, as do the
- * Switch's, whose batteries are not read.
+ * have no battery to report (GameCube pads) show the icon alone. The Switch's
+ * controllers report their own.
  ***************************************************************************/
 #pragma once
 #ifndef HW_DOL
