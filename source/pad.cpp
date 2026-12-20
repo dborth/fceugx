@@ -558,7 +558,10 @@ void GetJoy()
 	}
 	// request to go back to menu
 	if(isMenuRequested())
-		appRequest = AppRequest::MENU; // go to the menu
+	{
+		appRequest = AppRequest::MENU;
+		return; // JSReturn is 0
+	}
 
 	for (i = 0; i < 4; i++)
 		pad[playerMapping[i]] = DecodeJoy(i);
