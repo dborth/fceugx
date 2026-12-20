@@ -3,6 +3,7 @@
 All notable changes to FCE Ultra GX are recorded here, newest first. For the current features and setup instructions, see [README.md](README.md).
 
 ## Unreleased
+* **Touch screen.** On the Wii U GamePad and the Switch, a tap now clicks when your finger lifts instead of when it lands, so a swipe never clicks anything, and dragging scrolls: the game list, the settings and saves screens, the Grid, and Cover Flow, which spins with your finger and keeps going when you flick it, then settles on a cover. Touch anywhere along a scroll bar to hold its handle. A tap gives a light vibration and dragging gives none. In games, touch aims the Zapper wherever your finger is and a tap fires it; on the Wii U, touching the GamePad no longer presses a button in games.
 * **Switch** A native build for Switch, run from the Homebrew Menu, in handheld and docked mode with output up to 1080p. Menus, sound, saves, cheats, the game list, and storage (SD, up to three USB drives, and SMB network shares) all work as on the other versions, with the touch screen in the menus and the **ScaleFX** and **Sharp Bilinear** upscalers plus scanlines. Pro Controller, Joy-Con pairs, handheld mode and a single sideways Joy-Con each have their own button mappings, and the in-game menu opens with the right stick or L + R + +, since the Switch does not give applications the HOME button. Pressing HOME, sleeping the console, or closing the software saves first. Snapshots are interchangeable with the Wii, Wii U and GameCube versions. See [README.md](README.md#switch).
 
 ## 4.0.6 - December 15, 2026

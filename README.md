@@ -275,10 +275,10 @@ Every controller works in the menus and in games, and each kind has its own [but
 
 Up to four players can connect at once. The **controller status bar** in the menu footer shows what is connected to each player slot, with each controller's battery level beneath it.
 
-- **The touch screen** works in the menus like a pointer: tap to click, as with a mouse. It is not used in games.
+- **The touch screen** works in the menus: tap to click, and drag to scroll (see [Controls](#controls)). In games it aims the Zapper, and nothing else.
 - **Opening the in-game menu.** The Switch does not hand the HOME button to applications, so the in-game menu opens with **right stick left**, or **L + R + +** held together (**L + R + −** on a single left Joy-Con). You can change this under **Settings → Button Mappings → General Mappings → Menu Toggle** (see [Button Mappings](#button-mappings)).
 - **Turbo Mode** is on the right stick by default; a single Joy-Con, which has no right stick, uses a click of its stick instead. You can choose another button under **Turbo Mode Button**.
-- **The Zapper** is aimed with the left stick, which moves the crosshair, or by touching the screen, which puts it where you touch. **A** fires and **B** inserts a coin (VS System). You can change them under Button Mappings, as for every controller.
+- **The Zapper** is aimed with the left stick, which moves the crosshair, or by touching the screen: the crosshair goes where your finger is, and a tap fires. **A** fires and **B** inserts a coin (VS System). You can change them under Button Mappings, as for every controller.
 - **Rumble** is a short tick in the menus; see [Menu](#menu).
 
 #### Pressing HOME, sleep and closing the software
@@ -446,7 +446,7 @@ Which saves are written and loaded for you automatically is set by the **Save Mo
 | **Exit Action** *(GameCube/Wii only)* | Return to Loader, Return to Wii Menu, Power Off. On Wii U and Switch there is nothing to choose: exiting returns to the Wii U Menu or the Homebrew Menu |
 | **Wiimote Orientation** *(Wii and Wii U only)* | Vertical, Horizontal — only for a Wiimote with nothing plugged into it; with a Nunchuk, Classic Controller or other extension it is always vertical |
 | **Music Volume** / **Sound Effects Volume** | |
-| **Rumble** | Enabled/Disabled — a short tick as you move through the menus. On Wii U, the GamePad uses a shorter, reduced-amplitude pattern than the Wiimote; on Switch it is a light tick in the controller's HD rumble |
+| **Rumble** | Enabled/Disabled — a short tick as you move through the menus. On Wii U, the GamePad uses a shorter, reduced-amplitude pattern than the Wiimote; on Switch it is a light tick in the controller's HD rumble. A tap on the touch screen gives a lighter pulse than the tick; dragging gives none |
 | **Language** | See [Language & Custom Fonts](#language--custom-fonts) |
 | **Preview Image** | See [Artwork](#artwork) |
 | **Game List View** | List, Cover Flow, Grid — see [Layouts](#layouts) |
@@ -526,6 +526,7 @@ Switch layouts with the view button (see [Controls](#controls)), by clicking one
 - **Up / Down** move through the list. In the List layout, **Left / Right** turn the page; in Cover Flow they move along the covers; in Grid they move in all four directions. The left analog stick moves the pointer instead.
 - **-** also steps to the next mode on any controller that has it.
 - A sideways Wiimote's 1 and 2 are its B and A, so they are never used for anything else on that page; with a Wiimote held sideways, change the layout with the pointer, or under Settings.
+- **Touch.** A tap clicks when your finger lifts, so a swipe never clicks anything. Drag a list up or down to scroll it (a quick flick keeps it coasting, and putting a finger down stops it without clicking what is under it); in Cover Flow, drag sideways to spin the covers, and a flick sends them flying until they settle on one; in Grid, drag up or down. The settings and saves lists scroll the same way. Touch anywhere along a scroll bar to hold its handle, and drag it. A tap gives a light vibration; dragging gives none.
 - A pointer or touch can always click a row or cover, a tab, the layout icons, the scroll bar, **Settings** and **Exit**. **Home** exits (on Wii U it opens the Wii U menu overlay); the Switch has no Home for applications, so use **Exit**.
 
 ### Favorites
