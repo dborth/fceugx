@@ -234,6 +234,9 @@ bool GuiCoverBrowser::start(CoverLayout newLayout, GuiPreviewPathResolver newRes
 		return false;
 
 	layout = newLayout;
+	gridScroll.reset();
+	motion = FlowMotion::Settle;
+	touchInside = touchOnTrack = touchTrackHeld = false;
 	renderer = platform && platform->getVideo() ? platform->getVideo()->getImageRenderer() : nullptr;
 	createArt();
 
@@ -284,6 +287,7 @@ void GuiCoverBrowser::flush()
 	dragging = false;
 	motion = FlowMotion::Settle;
 	touchInside = touchOnTrack = touchTrackHeld = false;
+	gridScroll.reset();
 }
 
 void GuiCoverBrowser::setContext(const char * text, int positionIn, int total)
@@ -521,6 +525,46 @@ void GuiCoverBrowser::updateFlowTouch(InputController * controller)
 	}
 }
 
+// A finger on the grid: a vertical drag scrolls its rows (a whole row at a time, and letting go in motion sets them
+// coasting), and a finger on the scroll bar holds the thumb. The selection stays on a cell that is on screen.
+void GuiCoverBrowser::updateGridTouch(InputController * controller)
+{
+	const int n = browser.numEntries;
+	const int rowsTotal = (n + GRID_COLS - 1) / GRID_COLS;
+
+	if(!trackVisible)
+	{
+		gridScroll.reset();
+		touchTrackHeld = false;
+		return;
+	}
+
+	GuiScrollMetrics m;
+	m.rowsTotal = rowsTotal;
+	m.rowsVisible = GRID_ROWS;
+	m.firstRow = topRow;
+	m.rowPitch = GRID_CELL_H + GRID_LABEL_H + GRID_ROW_GAP;
+	m.areaLeft = getLeft();
+	m.areaTop = getTop() + stripH;
+	m.areaRight = getLeft() + width - GRID_MARGIN_R;
+	m.areaBottom = getTop() + height - barH;
+	m.trackLeft = trackX;
+	m.trackRight = getLeft() + width;
+	m.trackTop = trackY;
+	m.trackHeight = trackHeight;
+	m.thumbHeight = gridThumbHeight;
+
+	int first;
+	if(gridScroll.update(controller, m, first))
+	{
+		topRow = first;
+		const int keep = CoverFlowLayout::GridKeepVisible(browser.selIndex, GRID_COLS, first, GRID_ROWS, n);
+		if(keep != browser.selIndex)
+			select(keep);
+	}
+	touchTrackHeld = gridScroll.thumbHeld();
+}
+
 void GuiCoverBrowser::update(InputController * controller)
 {
 	if(!controller || state == STATE::DISABLED || !cache)
@@ -616,7 +660,9 @@ void GuiCoverBrowser::update(InputController * controller)
 		pad.cursor_x >= thumbLeft - THUMB_HOVER_X && pad.cursor_x < thumbLeft + thumbW + THUMB_HOVER_X &&
 		pad.cursor_y >= thumbTop - THUMB_HOVER_Y && pad.cursor_y < thumbTop + thumbH + THUMB_HOVER_Y;
 
-	if(!grid)
+	if(grid)
+		updateGridTouch(controller);
+	else
 		updateFlowTouch(controller);
 
 	if(!onTrack && trigPrimary.isClicked(controller))
@@ -939,12 +985,14 @@ void GuiCoverBrowser::drawGrid()
 			gridThumbHeight = thumbHeight;
 			gridThumb->setSize(GRID_BAR_W, thumbHeight);
 		}
-		const int thumbY = barLocalY + (barHeight - thumbHeight) * topRow / (rowsTotal - GRID_ROWS);
+		// held by a finger, the thumb is under it; otherwise it sits at the row
+		const int thumbY = gridScroll.thumbHeld() ? barLocalY + gridScroll.thumbPos() :
+			barLocalY + (barHeight - thumbHeight) * topRow / (rowsTotal - GRID_ROWS);
 
 		gridTrack->setPosition(barLocalX, barLocalY);
 		gridTrack->draw();
 		gridThumb->setPosition(barLocalX, thumbY);
-		gridThumb->setState(dragging ? STATE::HELD : thumbHover ? STATE::SELECTED : STATE::DEFAULT);
+		gridThumb->setState(dragging || touchTrackHeld ? STATE::HELD : thumbHover ? STATE::SELECTED : STATE::DEFAULT);
 		gridThumb->draw();
 
 		trackX = getLeft() + barLocalX;

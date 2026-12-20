@@ -75,6 +75,7 @@ class GuiCoverBrowser : public GuiElement
 		void select(int index);
 		void requestAround();
 		void updateFlowTouch(InputController * controller);
+		void updateGridTouch(InputController * controller);
 		bool inSwipeArea(float x, float y);
 		bool onTouchTrack(float x, float y) const;
 		void drawFlow(float seconds);
@@ -131,6 +132,7 @@ class GuiCoverBrowser : public GuiElement
 		//! the selection follows position); a let-go finger flings it, and it glides again when it slows
 		enum class FlowMotion { Settle, Drag, Fling };
 		FlowMotion motion = FlowMotion::Settle;
+		GuiScrollTouch gridScroll;				//!< scrolling the grid by touch: a drag in it, or a finger on its scroll bar
 		float flingVelocity = 0.0f;			//!< covers per second
 		float dragAnchor = 0.0f;				//!< position when the finger's drag began
 		bool touchInside = false;				//!< the touch in progress went down on the flow

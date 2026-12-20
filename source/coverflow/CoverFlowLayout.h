@@ -265,4 +265,15 @@ namespace CoverFlowLayout
 		if(index < 0) index = 0;
 		return index;
 	}
+
+	//!The entry to select after a grid has been scrolled by touch so that its first visible row is first: the
+	//!selection stays where it is if it is still on screen, else it goes to the nearest row that is (same column)
+	static inline int GridKeepVisible(int selected, int columns, int first, int rowsVisible, int total)
+	{
+		if(total <= 0 || columns <= 0)
+			return 0;
+		const int row = selected > 0 ? selected / columns : 0;
+		const int clamped = std::min(first + rowsVisible - 1, std::max(first, row));
+		return clamped == row ? selected : GridIndexForRow(clamped, selected, columns, total);
+	}
 }
