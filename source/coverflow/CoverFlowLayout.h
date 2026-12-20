@@ -11,6 +11,8 @@
 #include <cmath>
 #include <algorithm>
 
+#include "../libgui/GuiScroll.h"
+
 namespace CoverFlowLayout
 {
 	//!Moves the row's position toward the selection: a smooth glide, and a jump when the
@@ -143,8 +145,7 @@ namespace CoverFlowLayout
 
 	static const float FLOW_DRAG_PITCH = 130.0f;	//!< canvas pixels of finger travel that move the row by one cover
 	static const float FLOW_OVERSCROLL = 0.45f;	//!< most the row can be pulled past either end, in covers
-	static const float FLOW_FLING_FRICTION = 3.0f;	//!< speed lost per second (exponential): bigger stops sooner
-	static const float FLOW_FLING_MAX = 16.0f;		//!< fastest fling, covers per second
+		static const float FLOW_FLING_MAX = 16.0f;		//!< fastest fling, covers per second
 	static const float FLOW_FLING_STOP = 0.8f;		//!< below this a fling is over and the row settles
 
 	//!A position held to [lo, hi] but given a little way past either end, harder and harder to pull
@@ -184,15 +185,7 @@ namespace CoverFlowLayout
 	//!\return true while it is still moving fast enough to carry on
 	static inline bool FlingStep(float & position, float & velocity, float seconds, int total)
 	{
-		position += velocity * seconds;
-		velocity *= std::exp(-FLOW_FLING_FRICTION * seconds);
-		const float last = total > 0 ? (float)(total - 1) : 0.0f;
-		if(position < 0.0f || position > last)
-		{
-			position = position < 0.0f ? 0.0f : last;
-			velocity = 0.0f;
-		}
-		return std::fabs(velocity) >= FLOW_FLING_STOP;
+		return GuiScroll::Coast(position, velocity, seconds, 0.0f, total > 0 ? (float)(total - 1) : 0.0f, FLOW_FLING_STOP);
 	}
 
 	struct Point { float x, y; };

@@ -55,6 +55,7 @@ void TouchRecognizer::begin(const TouchPoint& p)
 	g.dragHorizontal = false;
 	g.owner = nullptr;
 	g.began = true;
+	swallow = false;
 	count = 0;
 	head = 0;
 	clock = 0.0f;
@@ -93,7 +94,7 @@ void TouchRecognizer::finish(bool cancelled)
 	g.ended = true;
 	if(g.dragging)
 		g.dragEnded = true;
-	else if(!cancelled)
+	else if(!cancelled && !swallow)
 		g.tapped = true;
 	g.active = false;
 }

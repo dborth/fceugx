@@ -50,6 +50,10 @@ public:
 	const TouchGesture& touch() const { return touchRecognizer.gesture(); }
 	//! A widget that scrolls or spins by dragging asks for the drag in progress; see TouchRecognizer::claimDrag().
 	bool claimDrag(const void* who, bool horizontal, bool vertical) { return touchRecognizer.claimDrag(who, horizontal, vertical); }
+	//! The touch in progress is already spoken for (a widget used it to stop a fling): it will not tap
+	void swallowTap() { touchRecognizer.swallowTap(); }
+	//! Seconds of the most recent frame, as update() was given it
+	float getDeltaTime() const { return lastDeltaTime; }
 	TouchTuning& touchTuning() { return touchRecognizer.tuning; }
 
 	bool isPressed(uint32_t logicalButtonMask) const;

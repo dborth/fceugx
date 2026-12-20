@@ -62,7 +62,7 @@ struct TouchGesture {
 
 class TouchRecognizer {
 	public:
-		TouchRecognizer() : count(0), head(0), clock(0.0f) {}
+		TouchRecognizer() : count(0), head(0), clock(0.0f), swallow(false) {}
 
 		TouchTuning tuning;
 
@@ -77,7 +77,11 @@ class TouchRecognizer {
 		//!frame after the touch ends. \return true if who owns the drag now
 		bool claimDrag(const void* who, bool horizontal, bool vertical);
 
-		void reset() { g = TouchGesture(); count = 0; head = 0; clock = 0.0f; }
+		//!The touch in progress has already been used for something (it stopped a fling, say): when it ends it
+		//!is not a tap, so nothing is clicked or fired by it. Has no effect on a drag, or once the touch is over.
+		void swallowTap() { if(g.active) swallow = true; }
+
+		void reset() { g = TouchGesture(); count = 0; head = 0; clock = 0.0f; swallow = false; }
 
 	private:
 		struct Sample { float x, y, t; };
@@ -93,4 +97,5 @@ class TouchRecognizer {
 		Sample samples[SAMPLES];
 		int count, head;
 		float clock;
+		bool swallow;
 };

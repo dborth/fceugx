@@ -260,7 +260,7 @@ bool GuiCoverBrowser::start(CoverLayout newLayout, GuiPreviewPathResolver newRes
 void GuiCoverBrowser::stop()
 {
 	motion = FlowMotion::Settle;
-	touchInside = touchOnTrack = touchTrackHeld = ignoreTap = false;
+	touchInside = touchOnTrack = touchTrackHeld = false;
 	releaseCache();
 	if(listeningForRelease)
 	{
@@ -283,7 +283,7 @@ void GuiCoverBrowser::flush()
 	topRow = 0;
 	dragging = false;
 	motion = FlowMotion::Settle;
-	touchInside = touchOnTrack = touchTrackHeld = ignoreTap = false;
+	touchInside = touchOnTrack = touchTrackHeld = false;
 }
 
 void GuiCoverBrowser::setContext(const char * text, int positionIn, int total)
@@ -462,9 +462,11 @@ void GuiCoverBrowser::updateFlowTouch(InputController * controller)
 		touchInside = inSwipeArea(tg.startX, tg.startY);
 		touchOnTrack = touchInside && onTouchTrack(tg.startX, tg.startY);
 		// a finger put down on a flying row stops it, and is not a click
-		ignoreTap = touchInside && motion == FlowMotion::Fling;
-		if(ignoreTap)
+		if(touchInside && motion == FlowMotion::Fling)
+		{
 			motion = FlowMotion::Settle;
+			controller->swallowTap();
+		}
 	}
 	if(!touchInside)
 		return;
@@ -617,7 +619,7 @@ void GuiCoverBrowser::update(InputController * controller)
 	if(!grid)
 		updateFlowTouch(controller);
 
-	if(!onTrack && !(ignoreTap && controller->touch().tapped) && trigPrimary.isClicked(controller))
+	if(!onTrack && trigPrimary.isClicked(controller))
 	{
 		if(pad.validPointer && usingPointer[channel])
 		{

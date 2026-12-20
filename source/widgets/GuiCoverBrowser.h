@@ -136,7 +136,6 @@ class GuiCoverBrowser : public GuiElement
 		bool touchInside = false;				//!< the touch in progress went down on the flow
 		bool touchOnTrack = false;			//!< ... on its scroll bar
 		bool touchTrackHeld = false;			//!< a finger holds the scroll bar (the thumb draws held)
-		bool ignoreTap = false;				//!< the touch that last began caught a fling: when it taps, that is not a click
 		int topRow = 0;				//!< first visible grid row
 		int requestedIndex = -1;
 		int trackX = 0, trackY = 0, trackWidth = 0, trackHeight = 0;	//!< the scroll bar on screen (flow: wide, grid: tall), for dragging
