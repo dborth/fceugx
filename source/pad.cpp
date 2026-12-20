@@ -301,14 +301,21 @@ static void UpdateCursorPosition(int chan)
 
 	EmulatorVideoDriver* emuVideo = platform->getVideo()->getEmulatorVideo();
 
-	// If we have an active IR pointer / touch, snap directly to coordinates
-	if (pad.validPointer)
+	// A finger on the touch screen aims where it is, whether it taps or drags: this reads the touch itself, not the
+	// menu's pointer (which a drag hides). Otherwise an IR pointer does.
+	const TouchGesture& touch = controller[chan]->touch();
+	const bool touching = touch.active || touch.ended;
+	const float ptrX = touching ? touch.x : pad.cursor_x;
+	const float ptrY = touching ? touch.y : pad.cursor_y;
+	const bool ptrTouch = touching ? true : pad.isTouch;
+
+	if (touching || pad.validPointer)
 	{
 		int frameX, frameY;
 
 		// The video driver maps through the game's real on-screen placement
 		// (aspect correction, zoom, shift, cropping)
-		if (emuVideo && emuVideo->mapPointerToFrame(pad.cursor_x, pad.cursor_y, pad.isTouch, &frameX, &frameY))
+		if (emuVideo && emuVideo->mapPointerToFrame(ptrX, ptrY, ptrTouch, &frameX, &frameY))
 		{
 			pos_x = frameX;
 			pos_y = frameY;
@@ -316,8 +323,8 @@ static void UpdateCursorPosition(int chan)
 		else
 		{
 			// No driver mapping: assume the frame fills the whole canvas
-			pos_x = (int)((pad.cursor_x * NES_WIDTH) / platform->getVideo()->getScreenWidth());
-			pos_y = (int)((pad.cursor_y * NES_HEIGHT) / platform->getVideo()->getScreenHeight());
+			pos_x = (int)((ptrX * NES_WIDTH) / platform->getVideo()->getScreenWidth());
+			pos_y = (int)((ptrY * NES_HEIGHT) / platform->getVideo()->getScreenHeight());
 		}
 	}
 	else
@@ -401,6 +408,23 @@ static unsigned char DecodeJoy(unsigned short chan)
 					FCEUI_VSUniCoin(); // Coin
 				zapper_triggered = true;
 			}
+		}
+
+		// A tap on the touch screen fires, where it landed. A tap is over in a frame, so the trigger is held a few, as a
+		// button press would be
+		static const int TOUCH_FIRE_FRAMES = 3;
+		static int touchFireFrames = 0;
+		if (chan == 0)
+		{
+			if (controller[0] && controller[0]->touch().tapped)
+				touchFireFrames = TOUCH_FIRE_FRAMES;
+			else if (touchFireFrames > 0)
+				touchFireFrames--;
+		}
+		if (touchFireFrames > 0)
+		{
+			myzappers[z][2] |= 2; // Shoot
+			zapper_triggered = true;
 		}
 
 		int zapperChan = 0;
