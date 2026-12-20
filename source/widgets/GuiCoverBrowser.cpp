@@ -42,6 +42,8 @@
 #define GRID_BAR_W			6
 #define GRID_BAR_RIGHT		16		// the scroll bar's distance from the card's right edge
 #define GRID_PREFETCH		(GRID_COLS * GRID_ROWS)
+#define TOUCH_TRACK_ABOVE	28		// a finger takes hold of the scroll bar from this far above it,
+#define TOUCH_TRACK_BELOW	10		// and this far below it
 #define TRACK_GRAB			14		// how far from a scroll bar a press still takes hold of it
 #define THUMB_HOVER_X		8		// how far beside / above the thumb the pointer still lights it
 #define THUMB_HOVER_Y		6
@@ -257,6 +259,8 @@ bool GuiCoverBrowser::start(CoverLayout newLayout, GuiPreviewPathResolver newRes
 
 void GuiCoverBrowser::stop()
 {
+	motion = FlowMotion::Settle;
+	touchInside = touchOnTrack = touchTrackHeld = ignoreTap = false;
 	releaseCache();
 	if(listeningForRelease)
 	{
@@ -278,6 +282,8 @@ void GuiCoverBrowser::flush()
 	hitCount = 0;
 	topRow = 0;
 	dragging = false;
+	motion = FlowMotion::Settle;
+	touchInside = touchOnTrack = touchTrackHeld = ignoreTap = false;
 }
 
 void GuiCoverBrowser::setContext(const char * text, int positionIn, int total)
@@ -429,6 +435,90 @@ void GuiCoverBrowser::setTitle(GuiText * text, int & shownIndex, int index)
 	text->setRawText(index >= 0 && index < browser.numEntries ? browserList[index].displayname : "");
 }
 
+// Where a swipe on the flow may begin: the covers and the scroll bar, not the strip of tabs above or the bar below
+bool GuiCoverBrowser::inSwipeArea(float x, float y)
+{
+	return x >= getLeft() && x < getLeft() + width &&
+		y >= getTop() + stripH && y < getTop() + height - barH;
+}
+
+// The scroll bar's reach for a finger: wider and taller than for a pointer
+bool GuiCoverBrowser::onTouchTrack(float x, float y) const
+{
+	return trackVisible && x >= trackX - TRACK_GRAB && x < trackX + trackWidth + TRACK_GRAB &&
+		y >= trackY - TOUCH_TRACK_ABOVE && y < trackY + FLOW_TRACK_H + TOUCH_TRACK_BELOW;
+}
+
+// A finger on the flow. A drag along the row moves it with the finger and lets it fly on letting go; a drag that
+// begins on the scroll bar moves the thumb. Both claim the drag, so nothing else under the finger reacts. A tap is
+// left to the click handling below (it arrives there as a click on release).
+void GuiCoverBrowser::updateFlowTouch(InputController * controller)
+{
+	const TouchGesture & tg = controller->touch();
+	const int n = browser.numEntries;
+
+	if(tg.began)
+	{
+		touchInside = inSwipeArea(tg.startX, tg.startY);
+		touchOnTrack = touchInside && onTouchTrack(tg.startX, tg.startY);
+		// a finger put down on a flying row stops it, and is not a click
+		ignoreTap = touchInside && motion == FlowMotion::Fling;
+		if(ignoreTap)
+			motion = FlowMotion::Settle;
+	}
+	if(!touchInside)
+		return;
+
+	const bool mine = tg.owner == this;
+
+	if(tg.active && tg.dragging && !tg.owner && n > 1)
+		controller->claimDrag(this, true, touchOnTrack);
+
+	if(tg.active && tg.dragging && tg.owner == this)
+	{
+		if(touchOnTrack)
+		{
+			touchTrackHeld = true;
+			select(CoverFlowLayout::TrackIndex((int)tg.x, trackX, trackWidth, n));
+		}
+		else
+		{
+			if(motion != FlowMotion::Drag)
+			{
+				motion = FlowMotion::Drag;
+				dragAnchor = position;
+			}
+			position = CoverFlowLayout::DragPosition(dragAnchor, tg.x - tg.dragOriginX, n);
+			select(CoverFlowLayout::NearestIndex(position, n));
+		}
+	}
+
+	if(tg.ended)
+	{
+		if(mine && !touchOnTrack)
+		{
+			const float v = CoverFlowLayout::FlingVelocity(tg.vx);
+			const float last = (float)(n - 1);
+			// let go past an end (or too slowly to fly): it glides to the selection
+			if(std::fabs(v) >= CoverFlowLayout::FLOW_FLING_STOP && position > 0.0f && position < last)
+			{
+				motion = FlowMotion::Fling;
+				flingVelocity = v;
+			}
+			else
+				motion = FlowMotion::Settle;
+		}
+		else if(tg.tapped && touchOnTrack && n > 1)
+		{
+			// a tap on the scroll bar goes there
+			select(CoverFlowLayout::TrackIndex((int)tg.x, trackX, trackWidth, n));
+			pulseTap(controller);
+		}
+		touchTrackHeld = false;
+		touchInside = false;
+	}
+}
+
 void GuiCoverBrowser::update(InputController * controller)
 {
 	if(!controller || state == STATE::DISABLED || !cache)
@@ -524,7 +614,10 @@ void GuiCoverBrowser::update(InputController * controller)
 		pad.cursor_x >= thumbLeft - THUMB_HOVER_X && pad.cursor_x < thumbLeft + thumbW + THUMB_HOVER_X &&
 		pad.cursor_y >= thumbTop - THUMB_HOVER_Y && pad.cursor_y < thumbTop + thumbH + THUMB_HOVER_Y;
 
-	if(!onTrack && trigPrimary.isClicked(controller))
+	if(!grid)
+		updateFlowTouch(controller);
+
+	if(!onTrack && !(ignoreTap && controller->touch().tapped) && trigPrimary.isClicked(controller))
 	{
 		if(pad.validPointer && usingPointer[channel])
 		{
@@ -534,9 +627,13 @@ void GuiCoverBrowser::update(InputController * controller)
 				select(hover);
 				if(grid)
 					activated = true;	// grid cells do not move: one click opens
+				pulseTap(controller);
 			}
 			else if(hover >= 0)
+			{
 				activated = true;
+				pulseTap(controller);
+			}
 		}
 		else if(focus == 1)
 			activated = true;
@@ -645,7 +742,7 @@ void GuiCoverBrowser::drawFlowTrack(int n)
 	trackShape->setPosition(FLOW_TRACK_MARGIN, trackLocalY);
 	trackShape->draw();
 	thumbShape->setPosition(thumbLocalX, thumbLocalY);
-	thumbShape->setState(dragging ? STATE::HELD : thumbHover ? STATE::SELECTED : STATE::DEFAULT);
+	thumbShape->setState(dragging || touchTrackHeld ? STATE::HELD : thumbHover ? STATE::SELECTED : STATE::DEFAULT);
 	thumbShape->draw();
 	trackX = getLeft() + FLOW_TRACK_MARGIN;
 	trackY = getTop() + trackLocalY;
@@ -713,7 +810,16 @@ void GuiCoverBrowser::drawCover3D(int index, float offset, float centerX, float 
 void GuiCoverBrowser::drawFlow(float seconds)
 {
 	const int n = browser.numEntries;
-	position = CoverFlowLayout::EaseToward(position, (float)browser.selIndex, seconds);
+	if(motion == FlowMotion::Fling)
+	{
+		// the selection follows the row as it flies, so the title and the covers being fetched do too
+		if(!CoverFlowLayout::FlingStep(position, flingVelocity, seconds, n))
+			motion = FlowMotion::Settle;
+		select(CoverFlowLayout::NearestIndex(position, n));
+	}
+	else if(motion == FlowMotion::Settle)
+		position = CoverFlowLayout::EaseToward(position, (float)browser.selIndex, seconds);
+	// (while a finger drags, update() sets the position)
 
 	const float centerX = getLeft() + width / 2.0f;
 	const float floorLocal = (float)(stripH + FLOW_COVER_TOP + COVERFLOW_COVER_H);
