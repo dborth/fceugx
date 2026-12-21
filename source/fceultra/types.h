@@ -83,9 +83,9 @@ typedef uint32_t uint32;
 #endif
 
 #ifdef __GNUC__
- typedef unsigned long long uint64;
+ typedef uint64_t uint64;
  typedef uint64 u64;
- typedef long long int64;
+ typedef int64_t int64;
  #define INLINE inline
  #define GINLINE inline
 #elif MSVC
