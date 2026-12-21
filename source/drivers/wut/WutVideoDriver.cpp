@@ -83,6 +83,9 @@ namespace
 		}
 	}
 
+	// Flat-color draws take their color from colorIntensity, so the vertex
+	// color attribute is always solid white. Persistent so the pointer stays
+	// valid for the GPU-side copy ColorShader makes.
 	const uint8_t * WhiteVtxs()
 	{
 		static uint8_t whiteVtxs[ColorShader::cuColorVtxsSize];
@@ -238,6 +241,8 @@ EmulatorVideoDriver* WutVideoDriver::getEmulatorVideo()
 
 void WutVideoDriver::prepareFrame()
 {
+	// A new frame clears both targets below, so anything still queued from
+	// before this point would have been wiped by the clear anyway.
 	drawQueue.clear();
 	meshUsed = 0;
 	meshFlushed = 0;
@@ -554,6 +559,8 @@ void WutVideoDriver::presentBuffer()
 	gpuFramesInFlight = true;
 }
 
+// The alarm handler increments the timer (possibly on another core), so reads
+// go through an atomic load.
 uint32_t WutVideoDriver::getFrameTimer()
 {
 	return systemFrameTimer;
