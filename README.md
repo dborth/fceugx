@@ -469,7 +469,7 @@ Copy the matching `.ttf` into your app folder (the same folder as `settings.xml`
 
 ### Artwork
 
-Cover art, screenshots, or general artwork can be shown on the main menu when a game is highlighted. Pick which one to display under **Settings → Menu → Preview Image**. Each image lives in its matching folder (`fceugx/covers`, `fceugx/screenshots`, `fceugx/artwork`) and must be a PNG named exactly the same as the ROM (e.g. `Excitebike.png` for `Excitebike.nes`), no larger than 640×480. **256×240** — the NES's own native resolution — is the recommended size. The Cover Flow and Grid [layouts](#layouts) show the same images; a game without one gets a placeholder.
+Cover art, screenshots, or general artwork can be shown on the main menu when a game is highlighted. Pick which one to display under **Settings → Menu → Preview Image**. Each image lives in its matching folder (`fceugx/covers`, `fceugx/screenshots`, `fceugx/artwork`) and must be a PNG named exactly the same as the ROM (e.g. `Excitebike.png` for `Excitebike.nes`), no larger than 640×480 and 512 KB. A file over 512 KB is not shown: larger images are slower to load, so shrink or compress it. **256×240** — the NES's own native resolution — is the recommended size. The Cover Flow and Grid [layouts](#layouts) show the same images; a game without one gets a placeholder.
 
 ### Network Shares (SMB)
 
