@@ -315,8 +315,6 @@ void SdlInputDriver::update() {
 	// the platform for its system event
 	static_cast<SdlPlatform *>(platform)->pumpEvents();
 
-	const float screenWidth = (float)platform->getVideo()->getScreenWidth();
-	const float screenHeight = (float)platform->getVideo()->getScreenHeight();
 	const float deltaTime = platform->getVideo()->getDeltaTime();
 
 	// Touch belongs to channel 0. Every contact goes to the tracker, which follows the first finger
@@ -327,7 +325,7 @@ void SdlInputDriver::update() {
 			continue;
 		TouchSample & s = samples[sampleCount++];
 		s.id = (int32_t)(fingers[k].id & 0x7FFFFFFF);
-		TouchMapToCanvas(fingers[k].x, fingers[k].y, 1.0f, 1.0f, screenWidth, screenHeight, s.x, s.y);
+		TouchMapToCanvas(fingers[k].x, fingers[k].y, 1.0f, 1.0f, platform->getVideo()->getView(), s.x, s.y);
 	}
 	const TouchPoint touchPoint = touchTracker.update(samples, sampleCount);
 
@@ -391,8 +389,7 @@ void SdlInputDriver::update() {
 			if (mouseActive) {
 				padData.validPointer = true;
 				padData.isTouch = false;
-				padData.cursor_x = mouseX * screenWidth;
-				padData.cursor_y = mouseY * screenHeight;
+				platform->getVideo()->getView().toCanvas(mouseX, mouseY, padData.cursor_x, padData.cursor_y);
 			}
 		}
 

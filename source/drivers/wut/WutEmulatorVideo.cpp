@@ -27,6 +27,11 @@ namespace
 	// Darkness of the scanline gaps (0..1) when Scanline Overlay is on
 	const float SCANLINE_STRENGTH = 0.5f;
 
+	// VideoX/Yshift are saved in fixed units, 1/640 of the screen width and 1/480 of
+	// its height, so they do not depend on the canvas width
+	const float SHIFT_UNITS_X = 640.0f;
+	const float SHIFT_UNITS_Y = 480.0f;
+
 	void PixelRectToNdc(float x, float y, float w, float h, int designWidth, int designHeight, float offset[3], float scale[3])
 	{
 		float centerPxX = x + w * 0.5f;
@@ -69,9 +74,6 @@ void WutEmulatorVideo::init(VideoDriver* driver)
  ***************************************************************************/
 void WutEmulatorVideo::resetVideo()
 {
-	const float canvasWidth = (float)videoDriver->getScreenWidth();
-	const float canvasHeight = (float)videoDriver->getScreenHeight();
-
 	const bool correct = EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_CORRECTION_16_9;
 
 	for (int i = 0; i < OUTPUT_TARGET_COUNT; i++)
@@ -89,10 +91,10 @@ void WutEmulatorVideo::resetVideo()
 		r.w = baseW * EmuSettings.videoZoomHor;
 		r.h = baseH * EmuSettings.videoZoomVert;
 
-		// Centered, then shifted. The shift setting is in UI-canvas pixels;
-		// as a fraction of the canvas it means the same on every target.
-		r.x = (1.0f - r.w) * 0.5f + (float)EmuSettings.videoXshift / canvasWidth;
-		r.y = (1.0f - r.h) * 0.5f + (float)EmuSettings.videoYshift / canvasHeight;
+		// Centered, then shifted. The shift is a fraction of the screen,
+		// so it means the same on every target.
+		r.x = (1.0f - r.w) * 0.5f + (float)EmuSettings.videoXshift / SHIFT_UNITS_X;
+		r.y = (1.0f - r.h) * 0.5f + (float)EmuSettings.videoYshift / SHIFT_UNITS_Y;
 
 		placement[i].x = r.x * tw;
 		placement[i].y = r.y * th;
@@ -102,11 +104,12 @@ void WutEmulatorVideo::resetVideo()
 
 	// The menu's blurred background is drawn on the canvas, so mirror the TV
 	// (primary display) rect into canvas pixels for it
-	const FrameRect& tv = frame[static_cast<int>(OutputTarget::TV)];
-	quadX = tv.x * canvasWidth;
-	quadY = tv.y * canvasHeight;
-	quadWidth = tv.w * canvasWidth;
-	quadHeight = tv.h * canvasHeight;
+	const TargetPlacement& tv = placement[static_cast<int>(OutputTarget::TV)];
+	const ViewTransform& view = videoDriver->getTargetView(OutputTarget::TV);
+	quadX = (tv.x - view.x) / view.scaleX;
+	quadY = (tv.y - view.y) / view.scaleY;
+	quadWidth = tv.w / view.scaleX;
+	quadHeight = tv.h / view.scaleY;
 
 	syncScreenshotMetrics(NES_WIDTH - (getBorderWidth() << 1), NES_HEIGHT - (getBorderHeight() << 1));
 }
@@ -127,8 +130,10 @@ bool WutEmulatorVideo::mapPointerToFrame(float canvasX, float canvasY, bool onGa
 	if (r.w <= 0.0f || r.h <= 0.0f) // resetVideo() hasn't run yet
 		return false;
 
-	float u = ((canvasX / (float)videoDriver->getScreenWidth()) - r.x) / r.w;
-	float v = ((canvasY / (float)videoDriver->getScreenHeight()) - r.y) / r.h;
+	const OutputTarget target = onGamePad ? OutputTarget::DRC : OutputTarget::TV;
+	const ViewTransform& view = videoDriver->getTargetView(target);
+	float u = ((view.x + canvasX * view.scaleX) / videoDriver->getTargetWidth(target) - r.x) / r.w;
+	float v = ((view.y + canvasY * view.scaleY) / videoDriver->getTargetHeight(target) - r.y) / r.h;
 	u = u < 0.0f ? 0.0f : (u > 1.0f ? 1.0f : u);
 	v = v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
 

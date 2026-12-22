@@ -41,8 +41,9 @@ struct SdlVertex
 
 //!SDL3 VideoDriver: SDL_GPU, which runs on Vulkan on SteamOS and every Linux desktop.
 //!
-//!The UI is drawn at whatever size the window is, with the design canvas (640x480) stretched to fill
-//!it, per axis, as on the Wii U and Switch. The window is borderless fullscreen at the desktop's
+//!The UI is drawn at whatever size the window is. The canvas is chosen from the window's shape at
+//!startup and then keeps it: a window reshaped later gets bars rather than a stretched
+//!picture. The window is borderless fullscreen at the desktop's
 //!resolution (under Steam's Game Mode that is the screen's) unless the environment variable
 //!LIBGUI_WINDOWED is set, which gives a 1280x720 window. F11 switches between the two.
 //!
@@ -57,7 +58,7 @@ class SdlVideoDriver : public VideoDriver
 	public:
 		SdlVideoDriver();
 		~SdlVideoDriver() override;
-		void init(int width, int height) override;
+		void init(int canvasHeight, DisplayAspect aspect) override;
 		void shutdown() override;
 		void startMenuVideo() override;
 		void renderMenu() override;
@@ -69,14 +70,13 @@ class SdlVideoDriver : public VideoDriver
 		//!When the display's own rate cannot be read, 60 is assumed and present() holds the pace itself
 		int getRefreshRate() const override { return refreshRate; }
 		float getDeltaTime() const override { return 1.0f / (float)refreshRate; }
-		float getUIScale() const override { return uiScale; }
 		EmulatorVideoDriver* getEmulatorVideo() override;
 		ImageRenderer* getImageRenderer() override { return imageRenderer; }
 		GlyphRenderer* getGlyphRenderer() override { return glyphRenderer; }
 
 		//!The emulator core draws its own frames: it records them, then ends the frame (present).
 		void endFrame();
-		//!Size of the render target in pixels: the window's, which the design canvas is stretched to
+		//!Size of the render target in pixels: the window's. The design canvas is placed on it by getView()
 		int getTargetWidth() const { return targetWidth; }
 		int getTargetHeight() const { return targetHeight; }
 		//!\return the window, for the platform's event handling
@@ -179,7 +179,6 @@ class SdlVideoDriver : public VideoDriver
 		int refreshRate = 60;
 		bool paceInSoftware = true;           //!<the display's refresh rate is unknown, so present() holds frames to refreshRate itself
 		uint64_t nextPresentNs = 0;
-		float uiScale = 1.0f;
 		int targetWidth = 0;
 		int targetHeight = 0;
 		EmulatorVideoDriver * emulatorVideo = nullptr;

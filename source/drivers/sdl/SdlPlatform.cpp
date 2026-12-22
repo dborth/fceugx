@@ -24,7 +24,7 @@ void SdlPlatform::init(const PlatformConfig& config)
 	this->threadDriver->init();
 
 	this->videoDriver = new SdlVideoDriver();
-	this->videoDriver->init(config.canvasWidth, config.canvasHeight);
+	this->videoDriver->init(config.canvasHeight, config.displayAspect);
 
 	this->audioDriver = new SdlAudioDriver();
 	this->audioDriver->init();

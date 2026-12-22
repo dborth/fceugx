@@ -212,10 +212,9 @@ bool SdlVideoDriver::createPipelines()
 	return true;
 }
 
-void SdlVideoDriver::init(int width, int height)
+void SdlVideoDriver::init(int canvasHeight, DisplayAspect aspect)
 {
-	screenWidth = width;
-	screenHeight = height;
+	screenHeight = canvasHeight;
 	startTick = SDL_GetTicksNS();
 
 	subsystemOpen = SDL_InitSubSystem(SDL_INIT_VIDEO);
@@ -254,13 +253,19 @@ void SdlVideoDriver::init(int width, int height)
 	}
 	SDL_SetGPUAllowedFramesInFlight(device, 2);
 
-	// Text is rasterized at the physical size the canvas is stretched to, so it stays sharp
+	// The canvas takes the window's shape, and text is rasterized at the size it has on screen
 	int pixelWidth = 0, pixelHeight = 0;
 	SDL_GetWindowSizeInPixels(window, &pixelWidth, &pixelHeight);
-	if(pixelWidth > 0 && pixelHeight > 0)
-		uiScale = std::max(std::max((float)pixelWidth / width, (float)pixelHeight / height), 1.0f);
-	targetWidth = pixelWidth > 0 ? pixelWidth : width;
-	targetHeight = pixelHeight > 0 ? pixelHeight : height;
+	if(pixelWidth <= 0 || pixelHeight <= 0)
+	{
+		pixelWidth = ViewTransform::CanvasWidth(canvasHeight, ViewTransform::AspectOf(aspect, 16.0f / 9.0f));
+		pixelHeight = canvasHeight;
+	}
+	const float windowAspect = (float)pixelWidth / pixelHeight;
+	screenWidth = ViewTransform::CanvasWidth(canvasHeight, ViewTransform::AspectOf(aspect, windowAspect));
+	setView(ViewTransform::Fit(screenWidth, canvasHeight, pixelWidth, pixelHeight, windowAspect));
+	targetWidth = pixelWidth;
+	targetHeight = pixelHeight;
 
 	const SDL_DisplayMode * mode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(window));
 	if(mode && mode->refresh_rate >= 24.0f)
@@ -517,6 +522,10 @@ void SdlVideoDriver::drawFrame(SDL_GPUCommandBuffer * cmd, SDL_GPUTexture * targ
 
 	SDL_GPURenderPass * pass = SDL_BeginGPURenderPass(cmd, &colorTarget, 1, nullptr);
 
+	// The canvas's place on the window: everything is recorded as if it filled the target
+	const SDL_GPUViewport viewport = { view.x, view.y, view.width, view.height, 0.0f, 1.0f };
+	SDL_SetGPUViewport(pass, &viewport);
+
 	Pipeline boundPipeline = Pipeline::None;
 	const void * boundVertices = nullptr;
 	const SdlTexture * boundTexture = nullptr;
@@ -608,6 +617,10 @@ void SdlVideoDriver::present()
 			{
 				targetWidth = (int)width;
 				targetHeight = (int)height;
+				// The window may have been resized or taken fullscreen: the canvas keeps its shape
+				if(width > 0 && height > 0 && (targetWidth != view.targetWidth || targetHeight != view.targetHeight))
+					view = ViewTransform::Fit(screenWidth, screenHeight, targetWidth, targetHeight,
+						(float)width / height);
 				drawFrame(cmd, target);
 			}
 		}

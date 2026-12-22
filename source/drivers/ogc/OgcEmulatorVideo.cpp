@@ -439,9 +439,13 @@ void OgcEmulatorVideo::updateScaling()
 	float width_frac  = (2.0f * xscale) / (float)vmode->fbWidth;
 	float height_frac = (2.0f * yscale) / (float)vmode->efbHeight;
 
-	// 4. Map completely into the Menu's 640x480 logical canvas
-	float targetWidth  = videoDriver->getScreenWidth() * width_frac * physical_width_ratio;
-	float targetHeight = videoDriver->getScreenHeight() * height_frac * physical_height_ratio;
+	// 4. Map completely into the Menu's logical canvas. These are the canvas units the whole
+	// frame buffer spans, which on the Wii at 16:9 is a little less than the canvas width
+	const ViewTransform& menuView = videoDriver->getView();
+	float fullWidth  = menuView.targetWidth / menuView.scaleX;
+	float fullHeight = menuView.targetHeight / menuView.scaleY;
+	float targetWidth  = fullWidth * width_frac * physical_width_ratio;
+	float targetHeight = fullHeight * height_frac * physical_height_ratio;
 
 	gameScreenPng.width  = NES_WIDTH * fscale;
 	gameScreenPng.height = NES_HEIGHT * fscale;
@@ -450,8 +454,8 @@ void OgcEmulatorVideo::updateScaling()
 	gameScreenPng.scaleY = targetHeight / (float)gameScreenPng.height;
 
 	// 5. Shift calculations must map EFB distances physically through to the Menu canvas
-	const float offsetX = EmuSettings.videoXshift * (videoDriver->getScreenWidth() / (float)menu_vmode->viWidth) * ((float)vmode->viWidth / (float)vmode->fbWidth);
-	const float offsetY = EmuSettings.videoYshift * (videoDriver->getScreenHeight() / menuViHeightAdjusted) * (viHeightAdjusted / (float)vmode->efbHeight);
+	const float offsetX = EmuSettings.videoXshift * (fullWidth / (float)menu_vmode->viWidth) * ((float)vmode->viWidth / (float)vmode->fbWidth);
+	const float offsetY = EmuSettings.videoYshift * (fullHeight / menuViHeightAdjusted) * (viHeightAdjusted / (float)vmode->efbHeight);
 
 	gameScreenPng.xoffset = offsetX;
 	gameScreenPng.yoffset = offsetY;

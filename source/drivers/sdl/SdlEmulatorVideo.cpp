@@ -75,11 +75,13 @@ void SdlEmulatorVideo::resetVideo()
 {
 	const float canvasWidth = (float)videoDriver->getScreenWidth();
 	const float canvasHeight = (float)videoDriver->getScreenHeight();
-	const float tw = (float)videoDriver->getTargetWidth();
-	const float th = (float)videoDriver->getTargetHeight();
+	// The picture is placed within the canvas's area of the window, which keeps its
+	// shape when the window is resized
+	const float tw = videoDriver->getView().width;
+	const float th = videoDriver->getView().height;
 	const bool correct = EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_CORRECTION_16_9;
 
-	// Base size as a fraction of the screen: full height, and either the
+	// Base size as a fraction of the canvas: full height, and either the
 	// full width or the width that gives a 4:3 picture on it
 	const float baseW = correct ? ((4.0f / 3.0f) * th / tw) : 1.0f;
 	const float baseH = 1.0f;
@@ -87,9 +89,9 @@ void SdlEmulatorVideo::resetVideo()
 	frame.w = baseW * EmuSettings.videoZoomHor;
 	frame.h = baseH * EmuSettings.videoZoomVert;
 
-	// Centered, then shifted. The shift setting is in UI-canvas pixels.
-	frame.x = (1.0f - frame.w) * 0.5f + (float)EmuSettings.videoXshift / canvasWidth;
-	frame.y = (1.0f - frame.h) * 0.5f + (float)EmuSettings.videoYshift / canvasHeight;
+	// Centered, then shifted. The shift is saved in units of 1/640 by 1/480.
+	frame.x = (1.0f - frame.w) * 0.5f + (float)EmuSettings.videoXshift / 640.0f;
+	frame.y = (1.0f - frame.h) * 0.5f + (float)EmuSettings.videoYshift / 480.0f;
 
 	// Whole target pixels, so the scanlines line up with the screen's rows
 	frame.x = roundf(frame.x * tw) / tw;
@@ -246,7 +248,7 @@ void SdlEmulatorVideo::drawGame()
 
 	const float quad[8] = { quadX, quadY, quadX + quadWidth, quadY, quadX + quadWidth, quadY + quadHeight, quadX, quadY + quadHeight };
 	if(sharp || scanlines > 0.0f)
-		videoDriver->drawFiltered(source, quad, linear, frame.w * videoDriver->getTargetWidth(), frame.h * videoDriver->getTargetHeight(), sharp, scanlines, (float)texture->height);
+		videoDriver->drawFiltered(source, quad, linear, frame.w * videoDriver->getView().width, frame.h * videoDriver->getView().height, sharp, scanlines, (float)texture->height);
 	else
 		videoDriver->drawQuad(SdlVideoDriver::Pipeline::Texture, source, quad, PixelColor{ 255, 255, 255, 255 }, nullptr, linear);
 }

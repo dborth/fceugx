@@ -48,6 +48,14 @@ namespace
 	}
 }
 
+namespace
+{
+	// VideoX/Yshift are saved in fixed units, 1/640 of the screen width and 1/480 of
+	// its height, so they do not depend on the canvas width
+	const float SHIFT_UNITS_X = 640.0f;
+	const float SHIFT_UNITS_Y = 480.0f;
+}
+
 NxEmulatorVideo::NxEmulatorVideo()
 	: videoDriver(nullptr), texture(nullptr)
 	, frame{ 0, 0, 0, 0 }
@@ -73,8 +81,6 @@ void NxEmulatorVideo::init(VideoDriver* driver)
  ***************************************************************************/
 void NxEmulatorVideo::resetVideo()
 {
-	const float canvasWidth = (float)videoDriver->getScreenWidth();
-	const float canvasHeight = (float)videoDriver->getScreenHeight();
 	const float tw = (float)videoDriver->getTargetWidth();
 	const float th = (float)videoDriver->getTargetHeight();
 	const bool correct = EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_CORRECTION_16_9;
@@ -87,9 +93,9 @@ void NxEmulatorVideo::resetVideo()
 	frame.w = baseW * EmuSettings.videoZoomHor;
 	frame.h = baseH * EmuSettings.videoZoomVert;
 
-	// Centered, then shifted. The shift setting is in UI-canvas pixels.
-	frame.x = (1.0f - frame.w) * 0.5f + (float)EmuSettings.videoXshift / canvasWidth;
-	frame.y = (1.0f - frame.h) * 0.5f + (float)EmuSettings.videoYshift / canvasHeight;
+	// Centered, then shifted. The shift is a fraction of the screen.
+	frame.x = (1.0f - frame.w) * 0.5f + (float)EmuSettings.videoXshift / SHIFT_UNITS_X;
+	frame.y = (1.0f - frame.h) * 0.5f + (float)EmuSettings.videoYshift / SHIFT_UNITS_Y;
 
 	// Whole target pixels, so the scanlines line up with the screen's rows
 	frame.x = roundf(frame.x * tw) / tw;
@@ -98,10 +104,11 @@ void NxEmulatorVideo::resetVideo()
 	frame.h = roundf(frame.h * th) / th;
 
 	// The menu's blurred background is drawn on the canvas, so the rect is kept in canvas pixels too
-	quadX = frame.x * canvasWidth;
-	quadY = frame.y * canvasHeight;
-	quadWidth = frame.w * canvasWidth;
-	quadHeight = frame.h * canvasHeight;
+	const ViewTransform& view = videoDriver->getView();
+	quadX = (frame.x * tw - view.x) / view.scaleX;
+	quadY = (frame.y * th - view.y) / view.scaleY;
+	quadWidth = frame.w * tw / view.scaleX;
+	quadHeight = frame.h * th / view.scaleY;
 
 	syncScreenshotMetrics(NES_WIDTH - (getBorderWidth() << 1), NES_HEIGHT - (getBorderHeight() << 1));
 }
@@ -120,8 +127,9 @@ bool NxEmulatorVideo::mapPointerToFrame(float canvasX, float canvasY, bool, int*
 	if (frame.w <= 0.0f || frame.h <= 0.0f) // resetVideo() hasn't run yet
 		return false;
 
-	float u = ((canvasX / (float)videoDriver->getScreenWidth()) - frame.x) / frame.w;
-	float v = ((canvasY / (float)videoDriver->getScreenHeight()) - frame.y) / frame.h;
+	const ViewTransform& view = videoDriver->getView();
+	float u = ((view.x + canvasX * view.scaleX) / videoDriver->getTargetWidth() - frame.x) / frame.w;
+	float v = ((view.y + canvasY * view.scaleY) / videoDriver->getTargetHeight() - frame.y) / frame.h;
 	u = u < 0.0f ? 0.0f : (u > 1.0f ? 1.0f : u);
 	v = v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
 
