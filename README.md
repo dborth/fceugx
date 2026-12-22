@@ -2,7 +2,7 @@
 
 [github.com/dborth/fceugx](https://github.com/dborth/fceugx) — GPL licensed
 
-FCE Ultra GX is a Nintendo Entertainment System / Famicom emulator for the **Nintendo GameCube**, **Wii**, **Wii U**, and **Switch**, built on [FCEUX](https://fceux.com) and the shared [`libgui`](https://github.com/dborth/libgui) UI/driver framework.
+FCE Ultra GX is a Nintendo Entertainment System / Famicom emulator for the **Nintendo GameCube**, **Wii**, **Wii U**, and **Switch**, plus a native **Linux** build for SteamOS and the desktop, built on [FCEUX](https://fceux.com) and the shared [`libgui`](https://github.com/dborth/libgui) UI/driver framework.
 
 FCE Ultra GX is homebrew — it isn't signed by Nintendo, so your console needs to be set up to run unsigned code first. If you haven't done that yet, jump to **[Installation](#installation)** below; it links to a step-by-step guide for whichever console you have.
 
@@ -16,6 +16,7 @@ FCE Ultra GX is homebrew — it isn't signed by Nintendo, so your console needs 
   - [GameCube](#gamecube)
   - [Wii U](#wii-u)
   - [Switch](#switch)
+  - [Linux (SteamOS)](#linux-steamos)
 - [Autoboot (Wii)](#autoboot-wii)
 - [A Game in Its Own App (Wii U)](#a-game-in-its-own-app-wii-u)
 - [Initial Setup](#initial-setup)
@@ -298,6 +299,30 @@ Quitting FCE Ultra GX from its own **Exit** button returns you to the Homebrew M
 The picture is drawn at 1080p whether you are docked or handheld; the console scales it to the handheld screen. The **ScaleFX** and **Sharp Bilinear** upscalers and the **Scanline Overlay** are available (see [Video](#video)); the default is **Sharp Bilinear**, with **16:9** aspect ratio correction on.
 
 ---
+
+### Linux (SteamOS)
+
+The Linux build runs on SteamOS and on any Linux desktop with Vulkan. It is built from source for now: see [Building](#building-linux) below. It starts fullscreen at the desktop's resolution, or in a 1280x720 window if `LIBGUI_WINDOWED=1` is set, and **F11** switches between the two.
+
+- **Starting a game.** `fceugx-linux` opens the game list. `fceugx-linux /path/to/game.nes` starts straight into that game; it must be in your home folder or on a removable drive. In Steam, add `fceugx-linux` as a non-Steam game and put the path in its launch options.
+- **Files.** Everything lives in a `fceugx/` folder in your home folder: `settings.xml`, `roms/`, `saves/`, `cheats/`, `screenshots/`, `covers/` and `artwork/`, as on the SD card of the consoles. A removable drive (an SD card or USB drive the system has mounted under `/run/media` or `/media`) is listed as a storage device, up to three at a time, and is read for games and saves like the SD card is. Snapshots are interchangeable with the other versions.
+- **Controllers.** Any gamepad SDL knows works, including the Steam Input virtual gamepad. A gamepad has its own button mappings (**Gamepad**) and so does the keyboard (**Keyboard + Mouse**); the defaults put NES B on the left face button, NES A on the bottom one, Select on Back and Start on Start. SDL names the face buttons by position, so the bottom button is A on every pad. The in-game menu opens with **right stick left**, **L + R + Start**, or the **Guide** button where the system lets the game have it.
+- **Keyboard and mouse.** Arrows move, **Z** is B, **X** is A, **Shift** is Select, **Tab** is Start, and **Q** and **E** are the rapid fire buttons. In the menus **Enter** is A and **Esc** is B. The mouse points, and aims the Zapper (left click shoots).
+- **Touch screen.** Works in the menus and aims the Zapper in games, as on the Wii U and Switch.
+- **Video.** The **ScaleFX** and **Sharp Bilinear** upscalers and scanlines run on the GPU through Vulkan, as on the Wii U and Switch.
+- **Network shares** are not built in: mount the share with your desktop or `/etc/fstab` and open it from your home folder.
+
+<a name="building-linux"></a>
+#### Building (Linux)
+
+You need a C/C++ compiler, `make`, `pkg-config`, `glslangValidator`, `msgfmt`, and the development files of **SDL3 (3.2 or newer)**, FreeType, libpng, zlib, mxml (3.x) and Tremor (`libvorbisidec`) with libogg. On Ubuntu and Debian:
+
+```sh
+sudo apt install build-essential pkg-config glslang-tools gettext libfreetype-dev libpng-dev zlib1g-dev \
+                 libmxml-dev libvorbisidec-dev libogg-dev
+```
+
+If your distribution has no SDL3 package, build it from source (`git clone --branch release-3.2.x https://github.com/libsdl-org/SDL.git`, then `cmake`, `cmake --build` and `cmake --install`). Then run `make -f Makefile.linux`, which makes `fceugx-linux` in the project folder.
 
 ## Autoboot (Wii)
 

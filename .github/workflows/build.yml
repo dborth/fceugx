@@ -21,6 +21,10 @@ jobs:
           # (official devkitPro repos + keyring preconfigured) for Switch.
           - image: Switch
             container: devkitpro/devkita64:latest
+          # The Linux build (SteamOS and desktop) needs no console toolchain, only a host compiler and
+          # SDL3. Ubuntu 24.04 has no SDL3 package, so SDL3 is built from source below.
+          - image: Linux
+            container: ubuntu:24.04
     container: ${{ matrix.container }}
 
     steps:
@@ -31,6 +35,19 @@ jobs:
 
     - name: Install gettext (msgfmt compiles the language files)
       run: apt-get update && apt-get install -y gettext git
+
+    - name: Install Linux dependencies
+      if: ${{ matrix.image == 'Linux' }}
+      run: |
+        apt-get install -y build-essential cmake ninja-build pkg-config glslang-tools \
+          libfreetype-dev libpng-dev zlib1g-dev libmxml-dev libvorbisidec-dev libogg-dev \
+          libasound2-dev libpulse-dev libdrm-dev libgbm-dev libudev-dev libvulkan-dev \
+          libx11-dev libxext-dev libxcursor-dev libxi-dev libxrandr-dev libxss-dev \
+          libxkbcommon-dev libwayland-dev libdecor-0-dev
+        git clone --depth 1 --branch release-3.2.x https://github.com/libsdl-org/SDL.git /tmp/SDL
+        cmake -S /tmp/SDL -B /tmp/SDL/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF
+        cmake --build /tmp/SDL/build
+        cmake --install /tmp/SDL/build
 
     - name: Install Switch dependencies
       if: ${{ matrix.image == 'Switch' }}
@@ -84,6 +101,7 @@ jobs:
         cd /tmp/libdvm && make install
 
     - name: Build and install libsmb2
+      if: ${{ matrix.image != 'Linux' }}
       run: |
         git clone --depth 1 https://github.com/dborth/libsmb2.git /tmp/libsmb2
         cd /tmp/libsmb2
@@ -166,6 +184,17 @@ jobs:
       run: |
         make -f Makefile.switch -j3
 
+    - name: Build Linux
+      if: ${{ matrix.image == 'Linux' }}
+      run: make -f Makefile.linux -j3
+
+    - name: Upload Linux binary
+      uses: actions/upload-artifact@v4
+      if: ${{ matrix.image == 'Linux' }}
+      with:
+        name: FCEUltraGX-Linux
+        path: fceugx-linux
+
     # sdmc:/switch/fceugx/fceugx.nro is where the Homebrew Menu looks, and where the app finds its files
     - name: Copy Switch artifact
       if: ${{ matrix.image == 'Switch' }}
@@ -203,14 +232,15 @@ jobs:
         path: |
           dist/FCEUltraGX-WiiU-Autoboot/
 
+    # The debug kit is for the console builds: it reads the devkitPro ELF, map and toolchain
     - name: Collect debug info
-      if: always()
+      if: ${{ always() && matrix.image != 'Linux' }}
       run: bash .github/scripts/collect-debug.sh ${{ matrix.image }} debug
 
     # Not part of the release: ELF, link map, symbols and versions for diagnosing crash reports
     - name: Upload debug info
       uses: actions/upload-artifact@v4
-      if: always()
+      if: ${{ always() && matrix.image != 'Linux' }}
       with:
         name: debug-FCEUltraGX-${{ matrix.image }}
         path: debug/

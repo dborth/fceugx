@@ -212,6 +212,42 @@ void ResetControls(int consoleCtrl, int hardwareProfile)
 		btnmap[CTRL_PAD][INPUT_HW_SWITCH_JOYCON_R][i++] = INPUT_TRIGGER_L;
 	}
 
+	/*** SDL gamepad Padmap (Linux). The face buttons keep the positions the Switch Pro's have: NES B on the left
+	     button, NES A on the bottom one, the rapid fire buttons on the top and right. SDL names them by position,
+	     where the Switch names them by label, so left is X, bottom A, top Y and right B ***/
+	if(consoleCtrl == -1 || (consoleCtrl == CTRL_PAD && hardwareProfile == INPUT_HW_GAMEPAD))
+	{
+		i=0;
+		btnmap[CTRL_PAD][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_X;
+		btnmap[CTRL_PAD][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_A;
+		btnmap[CTRL_PAD][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_Y;
+		btnmap[CTRL_PAD][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_B;
+		btnmap[CTRL_PAD][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_MINUS;
+		btnmap[CTRL_PAD][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_PLUS;
+		btnmap[CTRL_PAD][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_UP;
+		btnmap[CTRL_PAD][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_DOWN;
+		btnmap[CTRL_PAD][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_LEFT;
+		btnmap[CTRL_PAD][INPUT_HW_GAMEPAD][i++] = INPUT_BTN_RIGHT;
+		btnmap[CTRL_PAD][INPUT_HW_GAMEPAD][i++] = INPUT_TRIGGER_L;
+	}
+
+	/*** Keyboard Padmap (Linux): Z is NES B, X is NES A, Q and E the rapid fire buttons, Shift Select, Tab Start ***/
+	if(consoleCtrl == -1 || (consoleCtrl == CTRL_PAD && hardwareProfile == INPUT_HW_KEYBOARD))
+	{
+		i=0;
+		btnmap[CTRL_PAD][INPUT_HW_KEYBOARD][i++] = INPUT_TRIGGER_ZL;
+		btnmap[CTRL_PAD][INPUT_HW_KEYBOARD][i++] = INPUT_BTN_X;
+		btnmap[CTRL_PAD][INPUT_HW_KEYBOARD][i++] = INPUT_TRIGGER_L;
+		btnmap[CTRL_PAD][INPUT_HW_KEYBOARD][i++] = INPUT_TRIGGER_R;
+		btnmap[CTRL_PAD][INPUT_HW_KEYBOARD][i++] = INPUT_BTN_MINUS;
+		btnmap[CTRL_PAD][INPUT_HW_KEYBOARD][i++] = INPUT_BTN_PLUS;
+		btnmap[CTRL_PAD][INPUT_HW_KEYBOARD][i++] = INPUT_BTN_UP;
+		btnmap[CTRL_PAD][INPUT_HW_KEYBOARD][i++] = INPUT_BTN_DOWN;
+		btnmap[CTRL_PAD][INPUT_HW_KEYBOARD][i++] = INPUT_BTN_LEFT;
+		btnmap[CTRL_PAD][INPUT_HW_KEYBOARD][i++] = INPUT_BTN_RIGHT;
+		btnmap[CTRL_PAD][INPUT_HW_KEYBOARD][i++] = INPUT_TRIGGER_ZR;
+	}
+
 	/*** Nunchuk + Wiimote Padmap ***/
 	if(consoleCtrl == -1 || (consoleCtrl == CTRL_PAD && hardwareProfile == INPUT_HW_NUNCHUK))
 	{
@@ -251,6 +287,20 @@ void ResetControls(int consoleCtrl, int hardwareProfile)
 			btnmap[CTRL_ZAPPER][hw][0] = INPUT_BTN_A; // shoot
 			btnmap[CTRL_ZAPPER][hw][1] = INPUT_BTN_B; // insert coin
 		}
+	}
+
+	/*** Zapper : SDL gamepad button mapping (the stick aims). Shoot is on the right button, where the Switch's A is ***/
+	if(consoleCtrl == -1 || (consoleCtrl == CTRL_ZAPPER && hardwareProfile == INPUT_HW_GAMEPAD))
+	{
+		btnmap[CTRL_ZAPPER][INPUT_HW_GAMEPAD][0] = INPUT_BTN_B; // shoot
+		btnmap[CTRL_ZAPPER][INPUT_HW_GAMEPAD][1] = INPUT_BTN_A; // insert coin
+	}
+
+	/*** Zapper : keyboard and mouse button mapping (the mouse aims). The left click is A, so it shoots ***/
+	if(consoleCtrl == -1 || (consoleCtrl == CTRL_ZAPPER && hardwareProfile == INPUT_HW_KEYBOARD))
+	{
+		btnmap[CTRL_ZAPPER][INPUT_HW_KEYBOARD][0] = INPUT_BTN_A; // shoot
+		btnmap[CTRL_ZAPPER][INPUT_HW_KEYBOARD][1] = INPUT_BTN_B; // insert coin
 	}
 }
 

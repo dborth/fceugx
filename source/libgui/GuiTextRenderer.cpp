@@ -31,13 +31,26 @@ uint32_t GuiTextRenderer::metricsGeneration = 0;
 // Unicode cmap, which is what the bundled font is. A font without instructions
 // would also want autofit_module_class (otherwise it renders unhinted), and one
 // without a Unicode cmap would want psnames_module_class.
+//
+// A FreeType shared library from the system (the Linux build, which defines LIBGUI_SYSTEM_FREETYPE)
+// keeps its module classes private, so they cannot be reached this way. FT_Init_FreeType() is used
+// instead: the library is shared with every other program, so what it carries costs this one nothing.
+#ifndef LIBGUI_SYSTEM_FREETYPE
 extern "C" {
 	extern const unsigned char tt_driver_class[];
 	extern const unsigned char sfnt_module_class[];
 	extern const unsigned char ft_smooth_renderer_class[];
 }
+#endif
 
 namespace {
+#ifdef LIBGUI_SYSTEM_FREETYPE
+	FT_Library createFreeTypeLibrary()
+	{
+		FT_Library library = nullptr;
+		return FT_Init_FreeType(&library) == 0 ? library : nullptr;
+	}
+#else
 	void* ftAlloc(FT_Memory, long size) { return std::malloc(size); }
 	void ftFree(FT_Memory, void* block) { std::free(block); }
 	void* ftRealloc(FT_Memory, long, long newSize, void* block) { return std::realloc(block, newSize); }
@@ -60,6 +73,7 @@ namespace {
 		}
 		return library;
 	}
+#endif
 
 	// Converts an already->>6-shifted FreeType value (in physical/rasterized
 	// pixels) back down to the design-pixel units
