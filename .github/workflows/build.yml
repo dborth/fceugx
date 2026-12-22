@@ -39,7 +39,7 @@ jobs:
     - name: Install Linux dependencies
       if: ${{ matrix.image == 'Linux' }}
       run: |
-        apt-get install -y build-essential cmake ninja-build pkg-config glslang-tools \
+        apt-get install -y build-essential cmake ninja-build pkg-config glslang-tools patchelf \
           libfreetype-dev libpng-dev zlib1g-dev libmxml-dev libvorbisidec-dev libogg-dev \
           libasound2-dev libpulse-dev libdrm-dev libgbm-dev libudev-dev libvulkan-dev \
           libx11-dev libxext-dev libxcursor-dev libxi-dev libxrandr-dev libxss-dev \
@@ -188,12 +188,29 @@ jobs:
       if: ${{ matrix.image == 'Linux' }}
       run: make -f Makefile.linux -j3
 
-    - name: Upload Linux binary
+    # SteamOS and most desktops don't ship SDL3 (at least 3.2), Tremor or this mxml, so they go in lib/
+    # beside the binary, which is pointed there with a relative rpath
+    - name: Copy Linux artifact
+      if: ${{ matrix.image == 'Linux' }}
+      run: |
+        out=dist/FCEUltraGX-Linux
+        mkdir -p $out/lib
+        cp fceugx-linux $out/
+        ldconfig
+        for lib in libSDL3.so.0 libvorbisidec.so.1 libmxml.so.1; do
+          path=$(ldd fceugx-linux | awk -v lib="$lib" '$1 == lib { print $3 }')
+          [ -f "$path" ] || { echo "::error::$lib not found"; exit 1; }
+          cp -L "$path" $out/lib/$lib
+        done
+        patchelf --set-rpath '$ORIGIN/lib' $out/fceugx-linux
+
+    - name: Upload Linux artifact
       uses: actions/upload-artifact@v4
       if: ${{ matrix.image == 'Linux' }}
       with:
         name: FCEUltraGX-Linux
-        path: fceugx-linux
+        path: |
+          dist/FCEUltraGX-Linux/
 
     # sdmc:/switch/fceugx/fceugx.nro is where the Homebrew Menu looks, and where the app finds its files
     - name: Copy Switch artifact
@@ -278,6 +295,9 @@ jobs:
         zip -r ../FCEUltraGX-WiiU.zip *
         cd ../FCEUltraGX-Switch
         zip -r ../FCEUltraGX-Switch.zip *
+        cd ../FCEUltraGX-Linux
+        chmod +x fceugx-linux    # artifacts don't keep file permissions; zip does
+        zip -r ../FCEUltraGX-Linux.zip *
         cd ../FCEUltraGX-WiiU-Autoboot
         zip -r ../FCEUltraGX-WiiU-Autoboot-Kit.zip *
 
@@ -294,7 +314,7 @@ jobs:
           (cd dist && sha256sum *.zip)
           echo
           echo "== binaries inside the zips =="
-          (cd dist && find . -mindepth 2 -type f \( -name '*.dol' -o -name '*.wuhb' -o -name '*.nro' \) -exec sha256sum {} \;)
+          (cd dist && find . -mindepth 2 -type f \( -name '*.dol' -o -name '*.wuhb' -o -name '*.nro' -o -name '*-linux' \) -exec sha256sum {} \;)
         } | tee checksums/release-checksums.txt
 
     - name: Upload release checksums
