@@ -109,8 +109,6 @@ static int ScanForLoadDevice(bool tried[DEVICE_LENGTH], bool mounted[DEVICE_LENG
 	char fullPath[MAXPATHLEN];
 	int firstConnectedDevice = DEVICE_AUTO;
 
-	GetDefaultFolderPath(defaultFolderPath, loadFolder[LOADFOLDER_ROMS].name);
-
 	int numLoadDevices;
 	const int * loadDevices = platform->getFileSystem()->getValidLoadDevices(numLoadDevices);
 
@@ -130,6 +128,7 @@ static int ScanForLoadDevice(bool tried[DEVICE_LENGTH], bool mounted[DEVICE_LENG
 		if (firstConnectedDevice == DEVICE_AUTO)
 			firstConnectedDevice = id;
 
+		GetDefaultRomFolder(defaultFolderPath, id);
 		if (MakeFilePathForFolderPath(fullPath, id, defaultFolderPath) && DirExists(fullPath))
 			return id;
 	}
@@ -205,6 +204,7 @@ void AutoDetectDevices()
 	if (!haveSave)
 		EmuSettings.saveDevice = ScanForSaveDevice(tried, mounted);
 
+	UpdateDefaultRomFolder();
 	CancelAction();
 }
 
@@ -357,6 +357,47 @@ int UpdateDirName()
 
 void GetDefaultFolderPath(char *folderPath, const char *folderName) {
     sprintf(folderPath, "%s/%s", APPFOLDER, folderName);
+}
+
+#ifdef __linux__
+// ROMs are the user's own files, so on Home they are somewhere easy to see rather than with the app's data
+#define HOME_ROM_FOLDER "Games/NES"
+#endif
+
+void GetDefaultRomFolder(char *folderPath, int device) {
+#ifdef __linux__
+	if(device == DEVICE_SD || device == DEVICE_AUTO) {
+		strcpy(folderPath, HOME_ROM_FOLDER);
+		return;
+	}
+#else
+	(void)device;
+#endif
+	GetDefaultFolderPath(folderPath, loadFolder[LOADFOLDER_ROMS].name);
+}
+
+void UpdateDefaultRomFolder() {
+#ifdef __linux__
+	if(EmuSettings.loadDevice <= DEVICE_AUTO)
+		return;
+
+	// the browser saves the folder with a trailing '/'
+	char current[MAXPATHLEN];
+	CopyString(current, sizeof(current), EmuSettings.loadFolder);
+	size_t len = strlen(current);
+	if(len > 0 && current[len-1] == '/')
+		current[len-1] = 0;
+
+	char removableDefault[MAXPATHLEN];
+	GetDefaultFolderPath(removableDefault, loadFolder[LOADFOLDER_ROMS].name);
+	if(strcmp(current, HOME_ROM_FOLDER) != 0 && strcmp(current, removableDefault) != 0)
+		return;
+
+	// a folder that is really there is kept
+	char fullPath[MAXPATHLEN];
+	if(!MakeFilePathForFolderPath(fullPath, EmuSettings.loadDevice, current) || !DirExists(fullPath))
+		GetDefaultRomFolder(EmuSettings.loadFolder, EmuSettings.loadDevice);
+#endif
 }
 
 bool MakeFilePathForFolderPath(char *fullPath, int device, const char *folder) {

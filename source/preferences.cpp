@@ -650,7 +650,7 @@ void DefaultSettings()
 
 	EmuSettings.loadDevice = DEVICE_AUTO; // Auto, SD, DVD, USB, Network Share
 	EmuSettings.saveDevice = DEVICE_AUTO; // Auto, SD, USB, Network Share
-	sprintf (EmuSettings.loadFolder, "%s/%s", APPFOLDER, loadFolder[LOADFOLDER_ROMS].name); // Path to game files
+	GetDefaultRomFolder(EmuSettings.loadFolder, DEVICE_AUTO); // Path to game files
 	sprintf (EmuSettings.saveFolder, "%s/%s", APPFOLDER, saveFolder[SAVEFOLDER_SAVES].name); // Path to save files
 	sprintf (EmuSettings.cheatFolder, "%s/%s", APPFOLDER, saveFolder[SAVEFOLDER_CHEATS].name); // Path to cheat files
 	sprintf (EmuSettings.screenshotsFolder, "%s/%s", APPFOLDER, loadFolder[LOADFOLDER_SCREENSHOTS].name); // Path to screenshots files
@@ -1172,8 +1172,17 @@ void CreateMissingDirectories() {
 				appFolderChecked = true;
 			}
 
-			GetDefaultFolderPath(defaultFolder, loadFolder[i].name);
+			if (i == LOADFOLDER_ROMS)
+				GetDefaultRomFolder(defaultFolder, EmuSettings.loadDevice);
+			else
+				GetDefaultFolderPath(defaultFolder, loadFolder[i].name);
 			if (strcmp(currentPath, defaultFolder) == 0) {
+				// the parent first: only one folder can be made at a time
+				char * slash = strrchr(defaultFolder, '/');
+				if (slash) {
+					*slash = 0;
+					CreatePathWithPrefix(EmuSettings.loadDevice, defaultFolder);
+				}
 				CreatePathWithPrefix(EmuSettings.loadDevice, currentPath);
 			}
 		}
