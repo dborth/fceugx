@@ -62,6 +62,62 @@ static void EnsureTrailingSlash(char * path, size_t size)
 	}
 }
 
+// mkdir -p
+static void MakeFolders(const char * path)
+{
+	char partial[PATH_MAX];
+	if(!CopyPath(partial, sizeof(partial), path))
+		return;
+	for(char * p = partial + 1; *p; p++)
+	{
+		if(*p != '/')
+			continue;
+		*p = '\0';
+		mkdir(partial, 0755);
+		*p = '/';
+	}
+	mkdir(partial, 0755);
+}
+
+// An XDG base folder, with a trailing '/'. The variable is used if it names a folder under home,
+// since the app only reaches files on a storage device; otherwise the standard default is
+static bool XdgFolder(char * out, size_t size, const char * variable, const char * home, const char * fallback)
+{
+	const char * value = getenv(variable);
+	const bool usable = value && StartsWith(value, home);
+	if(usable ? !CopyPath(out, size, value) : !FormatString(out, size, "%s%s", home, fallback))
+		return false;
+	EnsureTrailingSlash(out, size);
+	return true;
+}
+
+void SdlFileSystemDriver::initXdgFolders()
+{
+	const char * home = devices[slotHome].path; // ends in '/'
+	if(!appFolder || home[0] == '\0')
+		return;
+
+	char folder[PATH_MAX];
+	if(XdgFolder(dataHome, sizeof(dataHome), "XDG_DATA_HOME", home, ".local/share")
+		&& FormatString(folder, sizeof(folder), "%s%s", dataHome, appFolder))
+		MakeFolders(folder);
+
+	if(XdgFolder(folder, sizeof(folder), "XDG_CONFIG_HOME", home, ".config")
+		&& FormatString(configFolder, sizeof(configFolder), "%s%s", folder, appFolder))
+		MakeFolders(configFolder);
+}
+
+const char * SdlFileSystemDriver::getBasePath(int device, const char * relative) const
+{
+	if(device == DEVICE_SD && dataHome[0] != '\0' && relative && StartsWith(relative, appFolder))
+	{
+		const char next = relative[strlen(appFolder)];
+		if(next == '\0' || next == '/')
+			return dataHome;
+	}
+	return getMountPath(device);
+}
+
 void SdlFileSystemDriver::init()
 {
 	memset(devices, 0, sizeof(devices));
@@ -82,6 +138,8 @@ void SdlFileSystemDriver::init()
 	{
 		home.path[0] = '\0';
 	}
+
+	initXdgFolders();
 
 	static const int usbIds[usbSlotCount] = { DEVICE_USB, DEVICE_USB2, DEVICE_USB3 };
 	for(int i = 0; i < usbSlotCount; i++)

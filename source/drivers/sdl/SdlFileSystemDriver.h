@@ -35,13 +35,21 @@ struct SdlDeviceState
 //! Storage n". The label shown is the mount point's folder name, which udisks makes the volume's
 //! label, or its UUID for a volume with none.
 //!
+//! With an app folder set (setAppFolder()), that folder on Home is not in the home folder itself:
+//! "<app>/..." is found under $XDG_DATA_HOME (~/.local/share), and settings belong in
+//! $XDG_CONFIG_HOME/<app> (~/.config). Removable drives keep "<app>/" at their root.
+//!
 //! Network shares are not handled here (see SdlSmbDriver).
 //!\ingroup grp_sdl
 class SdlFileSystemDriver : public FileSystemDriver
 {
 	public:
+		//!Names the app's folder, which moves it to the XDG folders. Call before init()
+		void setAppFolder(const char * folder) { appFolder = folder; }
 		void init() override;
 		void shutdown() override;
+		const char * getBasePath(int device, const char * relative) const override;
+		const char * getConfigFolder() const override { return configFolder; }
 		int enumerateStorageDevices(StorageDevice outDevices[MAX_STORAGE_DEVICES]) override;
 		MountResult mountStorageDevice(int deviceId) override;
 		const char * mountResultMessage(int deviceId, MountResult result) override;
@@ -74,6 +82,11 @@ class SdlFileSystemDriver : public FileSystemDriver
 		int  scanDrives(Drive drives[kMaxDrives]) const;
 		void releaseSlot(SdlDeviceState & slot);
 
+		void initXdgFolders();
+
+		const char *   appFolder = nullptr;
+		char           dataHome[PATH_MAX] = "";      //!<XDG data folder, with a trailing '/'
+		char           configFolder[PATH_MAX] = "";  //!<XDG config folder of the app
 		SdlDeviceState devices[slotCount];
 		SdlSmbDriver   smbDriver;
 };

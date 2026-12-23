@@ -193,7 +193,10 @@ uint32_t SdlInputDriver::readKeyboard() const {
 	if (down(SDL_SCANCODE_LEFT))   mask |= INPUT_BTN_LEFT;
 	if (down(SDL_SCANCODE_RIGHT))  mask |= INPUT_BTN_RIGHT;
 	if (down(SDL_SCANCODE_RETURN) || down(SDL_SCANCODE_KP_ENTER) || down(SDL_SCANCODE_SPACE)) mask |= INPUT_BTN_A;
-	if (down(SDL_SCANCODE_ESCAPE) || down(SDL_SCANCODE_BACKSPACE)) mask |= INPUT_BTN_B;
+	if (down(SDL_SCANCODE_BACKSPACE)) mask |= INPUT_BTN_B;
+	// Esc is "back", and is also reported as itself so a game can use it to open its menu
+	if (down(SDL_SCANCODE_ESCAPE)) mask |= INPUT_BTN_B | INPUT_BTN_ESCAPE;
+	if (down(SDL_SCANCODE_F1))     mask |= INPUT_BTN_HOME;
 	if (down(SDL_SCANCODE_X))      mask |= INPUT_BTN_X;
 	if (down(SDL_SCANCODE_Y))      mask |= INPUT_BTN_Y;
 	if (down(SDL_SCANCODE_Q))      mask |= INPUT_TRIGGER_L;

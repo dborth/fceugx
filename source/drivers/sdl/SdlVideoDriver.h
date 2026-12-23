@@ -67,7 +67,8 @@ class SdlVideoDriver : public VideoDriver
 		int getScreenHeight() const override { return screenHeight; }
 		uint32_t getFrameTimer() override;
 		//!The rate frames are presented at. The emulator relies on it: at 60 it lets presenting set the pace.
-		//!When the display's own rate cannot be read, 60 is assumed and present() holds the pace itself
+		//!When the display's own rate cannot be read, 60 is assumed. present() never goes faster than this,
+		//!whether or not vsync holds it back
 		int getRefreshRate() const override { return refreshRate; }
 		float getDeltaTime() const override { return 1.0f / (float)refreshRate; }
 		EmulatorVideoDriver* getEmulatorVideo() override;
@@ -177,7 +178,6 @@ class SdlVideoDriver : public VideoDriver
 		int screenWidth = 0;
 		int screenHeight = 0;
 		int refreshRate = 60;
-		bool paceInSoftware = true;           //!<the display's refresh rate is unknown, so present() holds frames to refreshRate itself
 		uint64_t nextPresentNs = 0;
 		int targetWidth = 0;
 		int targetHeight = 0;

@@ -34,7 +34,8 @@ enum InputDataButtons : uint32_t {
 	INPUT_TRIGGER_ZL  = (1 << 15),  // ZL Trigger, Nunchuk Z
 	INPUT_TRIGGER_ZR  = (1 << 16),  // ZR Trigger, GC Z Button
 	INPUT_THUMB_L     = (1 << 17),  // Left Stick Click (L3)
-	INPUT_THUMB_R     = (1 << 18)   // Right Stick Click (R3)
+	INPUT_THUMB_R     = (1 << 18),  // Right Stick Click (R3)
+	INPUT_BTN_ESCAPE  = (1 << 19)   // Keyboard Esc, reported along with B
 };
 
 //!Hardware profile that a set of button or stick values came from (GameCube, Wiimote, Nunchuk, Classic, Wii U Pro, GamePad, Switch, SDL gamepad, keyboard and mouse).

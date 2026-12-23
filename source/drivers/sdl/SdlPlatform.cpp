@@ -33,6 +33,7 @@ void SdlPlatform::init(const PlatformConfig& config)
 	this->inputDriver->init();
 
 	this->fileSystemDriver = new SdlFileSystemDriver();
+	this->fileSystemDriver->setAppFolder(config.appFolder);
 	this->fileSystemDriver->init();
 
 #if LOGGING_ENABLED
@@ -45,7 +46,12 @@ void SdlPlatform::init(const PlatformConfig& config)
 	static const int deviceCandidates[] = { DEVICE_SD };
 	const char * mountPath = FindFirstMountedPath(this->fileSystemDriver, deviceCandidates, 1);
 	if(mountPath[0] != '\0')
-		snprintf(logConfig.filePath, sizeof(logConfig.filePath), "%sdebug.log", mountPath);
+	{
+		if(config.appFolder) // beside the app's other data
+			(void)this->fileSystemDriver->getPath(logConfig.filePath, sizeof(logConfig.filePath), DEVICE_SD, config.appFolder, "debug.log");
+		else
+			snprintf(logConfig.filePath, sizeof(logConfig.filePath), "%sdebug.log", mountPath);
+	}
 
 	this->logger->init(logConfig);
 #endif

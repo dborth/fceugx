@@ -89,6 +89,7 @@ int main(int, char *[])
 #if defined(__WIIU__) || defined(__SWITCH__) || defined(__linux__)
 	platformConfig.assetScale = 2.25f; // data/images_hd, drawn for 1080p
 #endif
+	platformConfig.appFolder = APPFOLDER;
 	platform->init(platformConfig);
 	platform->setSaveHandler(SaveAppDataBeforeRelease);
 

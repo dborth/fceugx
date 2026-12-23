@@ -47,7 +47,8 @@ CORE_CFLAGS		:=	-Wno-incompatible-pointer-types
 CORE_CXXFLAGS	:=	-Wno-register -Wno-catch-value -Wno-class-memaccess -Wno-volatile
 
 # -fwrapv: the core was written for the consoles, where signed overflow wraps
-CFLAGS		=	-g -O3 $(WARNFLAGS) -fwrapv $(INCLUDE) $(shell $(PKG_CONFIG) --cflags $(PACKAGES)) \
+# -funsigned-char: likewise, plain char is unsigned on every other target (PowerPC and ARM)
+CFLAGS		=	-g -O3 $(WARNFLAGS) -fwrapv -funsigned-char $(INCLUDE) $(shell $(PKG_CONFIG) --cflags $(PACKAGES)) \
 				-DFCEUGX -D_GNU_SOURCE -DLIBGUI_SYSTEM_FREETYPE \
 				-DFORMAT_PAL8 -DFRAMESKIP -DPSS_STYLE=1 -DHAVE_ASPRINTF \
 				-D_SZ_ONE_DIRECTORY -D_LZMA_IN_CB -D_LZMA_OUT_READ \
