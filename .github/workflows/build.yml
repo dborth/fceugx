@@ -42,9 +42,9 @@ jobs:
         apt-get install -y build-essential cmake ninja-build pkg-config glslang-tools patchelf \
           libfreetype-dev libpng-dev zlib1g-dev libmxml-dev libvorbisidec-dev libogg-dev \
           libasound2-dev libpulse-dev libdrm-dev libgbm-dev libudev-dev libvulkan-dev \
-          libx11-dev libxext-dev libxcursor-dev libxi-dev libxrandr-dev libxss-dev \
+          libx11-dev libxext-dev libxcursor-dev libxi-dev libxrandr-dev libxss-dev libxtst-dev \
           libxkbcommon-dev libwayland-dev libdecor-0-dev
-        git clone --depth 1 --branch release-3.2.x https://github.com/libsdl-org/SDL.git /tmp/SDL
+        git clone --depth 1 --branch release-3.4.22 https://github.com/libsdl-org/SDL.git /tmp/SDL
         cmake -S /tmp/SDL -B /tmp/SDL/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF
         cmake --build /tmp/SDL/build
         cmake --install /tmp/SDL/build

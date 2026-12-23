@@ -60,6 +60,7 @@ Every push builds automatically. Grab the latest continuous-integration build:
 | GameCube                    | [![Build Status][Build]][Actions]  | [![Download][Download]][fceugx-gamecube]    |
 | Wii U                       | [![Build Status][Build]][Actions]  | [![Download][Download]][fceugx-wiiu]        |
 | Switch                      | [![Build Status][Build]][Actions]  | [![Download][Download]][fceugx-switch]      |
+| Linux (SteamOS)             | [![Build Status][Build]][Actions]  | [![Download][Download]][fceugx-linux]       |
 
 [Actions]: https://github.com/dborth/fceugx/actions/workflows/build.yml
 [Build]: https://github.com/dborth/fceugx/actions/workflows/build.yml/badge.svg
@@ -68,6 +69,7 @@ Every push builds automatically. Grab the latest continuous-integration build:
 [fceugx-gamecube]: https://github.com/dborth/fceugx/releases/download/Pre-release/FCEUltraGX-GameCube.zip
 [fceugx-wiiu]: https://github.com/dborth/fceugx/releases/download/Pre-release/FCEUltraGX-WiiU.zip
 [fceugx-switch]: https://github.com/dborth/fceugx/releases/download/Pre-release/FCEUltraGX-Switch.zip
+[fceugx-linux]: https://github.com/dborth/fceugx/releases/download/Pre-release/FCEUltraGX-Linux.zip
 
 > The Wii build also runs unmodified in **vWii** (the Wii U's built-in Wii-compatibility mode), including via Virtual Console-style injection. The Wii U build is a separate, **native** Wii U (Aroma) application — see [Wii U](#wii-u) below for how the three options compare.
 
@@ -302,7 +304,11 @@ The picture is drawn at 1080p whether you are docked or handheld; the console sc
 
 ### Linux (SteamOS)
 
-The Linux build runs on SteamOS and on any Linux desktop with Vulkan. It is built from source for now: see [Building](#building-linux) below. It starts fullscreen at the desktop's resolution, or in a 1280x720 window if `LIBGUI_WINDOWED=1` is set, and **F11** switches between the two.
+The Linux build runs on SteamOS and on any Linux desktop with Vulkan. It starts fullscreen at the desktop's resolution, or in a 1280x720 window if `LIBGUI_WINDOWED=1` is set, and **F11** switches between the two.
+
+1. Download the Linux build (`FCEUltraGX-Linux.zip` above). It is for 64-bit x86 (x86_64) systems with glibc 2.38 or newer.
+2. Extract it to a folder of your choice. Keep the `lib/` folder next to `fceugx-linux`: it holds the libraries your system may not have (SDL3, Tremor and mxml).
+3. Run `./fceugx-linux`. If your unzip tool dropped the permission to run it, first use `chmod +x fceugx-linux`.
 
 - **Starting a game.** `fceugx-linux` opens the game list. `fceugx-linux /path/to/game.nes` starts straight into that game; it must be in your home folder or on a removable drive. In Steam, add `fceugx-linux` as a non-Steam game and put the path in its launch options.
 - **Files.** Everything lives in a `fceugx/` folder in your home folder: `settings.xml`, `roms/`, `saves/`, `cheats/`, `screenshots/`, `covers/` and `artwork/`, as on the SD card of the consoles. A removable drive (an SD card or USB drive the system has mounted under `/run/media` or `/media`) is listed as a storage device, up to three at a time, and is read for games and saves like the SD card is. Snapshots are interchangeable with the other versions.
@@ -322,7 +328,7 @@ sudo apt install build-essential pkg-config glslang-tools gettext libfreetype-de
                  libmxml-dev libvorbisidec-dev libogg-dev
 ```
 
-If your distribution has no SDL3 package, build it from source (`git clone --branch release-3.2.x https://github.com/libsdl-org/SDL.git`, then `cmake`, `cmake --build` and `cmake --install`). Then run `make -f Makefile.linux`, which makes `fceugx-linux` in the project folder.
+If your distribution has no SDL3 package, build it from source (`git clone --branch release-3.4.22 https://github.com/libsdl-org/SDL.git`, then `cmake`, `cmake --build` and `cmake --install`). SDL needs development packages of its own, such as those for X11 and Wayland: see [SDL's Linux notes](https://github.com/libsdl-org/SDL/blob/main/docs/README-linux.md). Then run `make -f Makefile.linux`, which makes `fceugx-linux` in the project folder.
 
 ## Autoboot (Wii)
 
