@@ -98,6 +98,14 @@ namespace {
 GuiTextRenderer::GuiTextRenderer(const uint8_t* fontBuffer, FT_Long bufferSize, GlyphRenderer* glyphRenderer, float scaleX_, float scaleY_)
     : currentPixelSize(0), renderer(glyphRenderer), scaleX(scaleX_), scaleY(scaleY_ > 0.0f ? scaleY_ : scaleX_)
 {
+	// Where pixels are much wider than a unit (Wii/GameCube on 16:9) a letter is only a few of them
+	// across, and neither whole pixel advances nor whole pixel positions can space them evenly.
+	// Glyphs are then rasterized with square pixels and drawn at their exact position, and the
+	// filtering of the narrower target averages them down
+	squeezed = scaleX < scaleY * 0.9f;
+	if (squeezed)
+		scaleX = scaleY;
+
 	++metricsGeneration;
 	ftLibrary = createFreeTypeLibrary();
 	FT_New_Memory_Face(ftLibrary, (FT_Byte*)fontBuffer, bufferSize, 0, &ftFace);
@@ -240,14 +248,7 @@ GlyphData* GuiTextRenderer::cacheGlyphData(wchar_t charCode) {
 			if ((uint32_t)charCode >= 256 && !reserveWide(table)) return nullptr; // out of memory: tried again next time
 			GlyphData* charData = newGlyph(table);
 			if (!charData) return nullptr;
-			FT_Pos advanceX = slot->advance.x;
-			// Where pixels are wider than a unit (Wii/GameCube on 16:9), letters are only a pixel
-			// or so apart, and rounding each one's position separately closes some gaps and not
-			// others. A whole number of pixels per advance keeps them even; rounding up from a
-			// quarter keeps them from crowding
-			if (scaleX < scaleY)
-				advanceX = (advanceX + 48) & ~63;
-			charData->glyphAdvanceX = (uint16_t)ToPenUnits(advanceX, scaleX);
+			charData->glyphAdvanceX = (uint16_t)ToPenUnits(slot->advance.x, scaleX);
 			charData->glyphAdvanceY = (uint16_t)ToPenUnits(slot->advance.y, scaleY);
 			charData->glyphIndex = (uint32_t)gIndex;
 
@@ -473,8 +474,11 @@ void GuiTextRenderer::drawText(int16_t x, int16_t y, const GuiTextRun* runs, int
 			renderGlyph(glyphData); // measuring never rasterizes: the first draw does
 			// Draw current glyph via generic renderer, at a fractional position (the renderer decides
 			// whether it can place a quad between design pixels)
-			// The bitmap is the size it has on screen, so start it on a whole pixel to draw it 1:1
-			const float screenX = std::floor(((float)(x + x_offset) + pen * (1.0f / 64.0f) + glyphData->drawOffsetX) * scaleX + 0.5f) / scaleX;
+			// The bitmap is the size it has on screen, so start it on a whole pixel to draw it 1:1.
+			// Not across a squeezed target, whose pixels scaleX does not describe
+			float screenX = (float)(x + x_offset) + pen * (1.0f / 64.0f) + glyphData->drawOffsetX;
+			if (!squeezed)
+				screenX = std::floor(screenX * scaleX + 0.5f) / scaleX;
 			const float screenY = std::floor(((float)(y + y_offset) - glyphData->drawOffsetY) * scaleY + 0.5f) / scaleY;
 			renderer->drawQuadF(glyphData->texture, screenX, screenY, glyphData->drawWidth, glyphData->drawHeight, color);
 
