@@ -3,6 +3,7 @@
 All notable changes to FCE Ultra GX are recorded here, newest first. For the current features and setup instructions, see [README.md](README.md).
 
 ## Unreleased
+* **Clearer menu text.** A new font that is easier to read at small sizes, drawn with its hinting and placed to a third of a pixel
 * Fixed light fringes around the edges of the pointer and other images when they are scaled or rotated, most visible on the Wii in widescreen
 * **True widescreen menus.** On a 16:9 screen the menus use the full width instead of being stretched from 4:3, and text, shapes and artwork keep their proportions. GameCube menus are laid out for 4:3
 * **Linux** A native build for SteamOS and desktop Linux, on SDL3 with Vulkan (SDL_GPU): `make -f Makefile.linux`. Menus, sound, saves, cheats, the game list and touch work as on the other versions, with the **ScaleFX** and **Sharp Bilinear** upscalers plus scanlines. Any SDL gamepad has its own button mappings, as do the keyboard and mouse. A handheld's own controls share Player 1 with an external gamepad instead of taking a player of their own, and show in the GamePad slot with the system's battery. In Game Mode the touch screen scrolls and taps like a finger, and the mouse wheel steps through the menus, and `fceugx-linux game.nes` starts straight into a game. Files are in `fceugx/` in your home folder, and removable drives the system has mounted are listed as storage. Network shares are left to the operating system. See [README.md](README.md#linux-steamos).
