@@ -55,7 +55,8 @@ enum
 	ICON_USB,
 	ICON_DVD,
 	ICON_SMB,
-	ICON_STAR
+	ICON_STAR,
+	ICON_HOME_FOLDER
 };
 
 extern char romFilename[MAXJOLIET + 1];

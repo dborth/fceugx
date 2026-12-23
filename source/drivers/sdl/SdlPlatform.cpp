@@ -43,12 +43,12 @@ void SdlPlatform::init(const PlatformConfig& config)
 	this->logger->registerBackend(LOGGER_FILE,		new LoggerFile());
 
 	LogConfig logConfig;
-	static const int deviceCandidates[] = { DEVICE_SD };
+	static const int deviceCandidates[] = { DEVICE_HOME_DIR };
 	const char * mountPath = FindFirstMountedPath(this->fileSystemDriver, deviceCandidates, 1);
 	if(mountPath[0] != '\0')
 	{
 		if(config.appFolder) // beside the app's other data
-			(void)this->fileSystemDriver->getPath(logConfig.filePath, sizeof(logConfig.filePath), DEVICE_SD, config.appFolder, "debug.log");
+			(void)this->fileSystemDriver->getPath(logConfig.filePath, sizeof(logConfig.filePath), DEVICE_HOME_DIR, config.appFolder, "debug.log");
 		else
 			snprintf(logConfig.filePath, sizeof(logConfig.filePath), "%sdebug.log", mountPath);
 	}

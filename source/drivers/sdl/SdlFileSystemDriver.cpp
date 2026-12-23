@@ -91,6 +91,15 @@ static bool XdgFolder(char * out, size_t size, const char * variable, const char
 	return true;
 }
 
+// udisks mounts a volume with no label under its UUID: "ABCD-1234" (FAT), 16 hex digits (NTFS) or
+// the 36 character form
+static bool IsUuid(const char * s)
+{
+	const size_t len = strlen(s);
+	return (len == 9 || len == 16 || len == 36) && strspn(s, "0123456789abcdefABCDEF-") == len
+		&& (len != 9 || s[4] == '-');
+}
+
 void SdlFileSystemDriver::initXdgFolders()
 {
 	const char * home = devices[slotHome].path; // ends in '/'
@@ -109,7 +118,7 @@ void SdlFileSystemDriver::initXdgFolders()
 
 const char * SdlFileSystemDriver::getBasePath(int device, const char * relative) const
 {
-	if(device == DEVICE_SD && dataHome[0] != '\0' && relative && StartsWith(relative, appFolder))
+	if(device == DEVICE_HOME_DIR && dataHome[0] != '\0' && relative && StartsWith(relative, appFolder))
 	{
 		const char next = relative[strlen(appFolder)];
 		if(next == '\0' || next == '/')
@@ -120,23 +129,19 @@ const char * SdlFileSystemDriver::getBasePath(int device, const char * relative)
 
 void SdlFileSystemDriver::init()
 {
-	memset(devices, 0, sizeof(devices));
-
 	SdlDeviceState & home = devices[slotHome];
-	home.id = DEVICE_SD;
-	CopyString(home.name, sizeof(home.name), "Home");
-	if(CopyPath(home.path, sizeof(home.path), HomeFolder()))
-		EnsureTrailingSlash(home.path, sizeof(home.path));
+	home.id = DEVICE_HOME_DIR;
+	CopyString(home.name, sizeof(home.name), "Home Folder");
+	char homePath[PATH_MAX];
+	if(CopyPath(homePath, sizeof(homePath), HomeFolder()))
+		EnsureTrailingSlash(homePath, sizeof(homePath));
 	// A home folder too long to list whole leaves Home out, and the removable drives still work
-	if(home.path[0] != '\0' && FitsPrefix(home.path))
+	if(homePath[0] != '\0' && FitsPrefix(homePath))
 	{
-		CopyPath(home.stablePath, sizeof(home.stablePath), home.path);
+		MutexLock guard(lock);
+		home.path = home.stablePath = storePath(homePath);
 		home.isPresent = true;
 		home.isMounted = true;
-	}
-	else
-	{
-		home.path[0] = '\0';
 	}
 
 	initXdgFolders();
@@ -205,7 +210,11 @@ int SdlFileSystemDriver::scanDrives(Drive drives[kMaxDrives]) const
 
 		// The label is the mount point's own folder name
 		const char * name = strrchr(entry.mnt_dir, '/');
-		CopyString(d.label, sizeof(d.label), name ? name + 1 : entry.mnt_dir);
+		name = name ? name + 1 : entry.mnt_dir;
+		CopyString(d.label, sizeof(d.label), name);
+		d.name[0] = '\0';
+		if(!IsUuid(name))
+			CopyString(d.name, sizeof(d.name), name);
 		d.isCard = StartsWith(entry.mnt_fsname, "/dev/mmcblk");
 		count++;
 	}
@@ -216,11 +225,13 @@ int SdlFileSystemDriver::scanDrives(Drive drives[kMaxDrives]) const
 void SdlFileSystemDriver::releaseSlot(SdlDeviceState & slot)
 {
 	slot.isMounted = slot.isPresent = false;
-	slot.path[0] = slot.volumeLabel[0] = '\0';
+	slot.path = "";
+	slot.volumeLabel[0] = '\0';
 }
 
 int SdlFileSystemDriver::enumerateStorageDevices(StorageDevice outDevices[MAX_STORAGE_DEVICES])
 {
+	MutexLock guard(lock);
 	int count = 0;
 	for(int i = 0; i < slotCount && count < MAX_STORAGE_DEVICES; i++)
 	{
@@ -231,7 +242,7 @@ int SdlFileSystemDriver::enumerateStorageDevices(StorageDevice outDevices[MAX_ST
 		CopyString(out.name, sizeof(out.name), devices[i].name);
 		CopyString(out.volumeLabel, sizeof(out.volumeLabel), devices[i].volumeLabel);
 		CopyPath(out.prefix, sizeof(out.prefix), devices[i].path); // fits: FitsPrefix() was checked when the device was found
-		const bool isHome = (devices[i].id == DEVICE_SD);
+		const bool isHome = (devices[i].id == DEVICE_HOME_DIR);
 		out.removable = !isHome;
 		out.autoMountAtStartup = !isHome;
 		out.alwaysListed = false;
@@ -242,6 +253,7 @@ int SdlFileSystemDriver::enumerateStorageDevices(StorageDevice outDevices[MAX_ST
 
 bool SdlFileSystemDriver::isDevicePresent(int deviceId) const
 {
+	MutexLock guard(lock);
 	const int idx = findDeviceIndex(deviceId);
 	return idx >= 0 && devices[idx].isPresent;
 }
@@ -249,6 +261,7 @@ bool SdlFileSystemDriver::isDevicePresent(int deviceId) const
 // The system has already mounted every drive there is, so a slot is mounted if there is a drive in it
 MountResult SdlFileSystemDriver::mountStorageDevice(int deviceId)
 {
+	MutexLock guard(lock);
 	const int idx = findDeviceIndex(deviceId);
 	if(idx < 0)
 		return MountResult::DeviceNotFound; // not ours
@@ -268,6 +281,7 @@ const char * SdlFileSystemDriver::mountResultMessage(int deviceId, MountResult r
 
 void SdlFileSystemDriver::invalidateStorageDevice(int deviceId)
 {
+	MutexLock guard(lock);
 	const int idx = findDeviceIndex(deviceId);
 	if(idx < slotUSB1)
 		return; // Home never goes away, and anything else is not ours
@@ -283,8 +297,9 @@ void SdlFileSystemDriver::pollStorageDevices(int removedIds[MAX_STORAGE_DEVICES]
 	deviceListChanged = false;
 
 	Drive found[kMaxDrives];
-	const int foundCount = scanDrives(found);
+	const int foundCount = scanDrives(found); // outside the lock: a slow drive must not hold up the menu
 	bool claimed[kMaxDrives] = {};
+	MutexLock guard(lock);
 
 	// Slots whose drive is still there keep it, so a slot never changes under the app
 	for(int i = 0; i < usbSlotCount; i++)
@@ -322,10 +337,11 @@ void SdlFileSystemDriver::pollStorageDevices(int removedIds[MAX_STORAGE_DEVICES]
 			if(slot.isMounted)
 				continue;
 			slot.isMounted = slot.isPresent = true;
-			CopyPath(slot.path, sizeof(slot.path), found[d].path);
-			CopyPath(slot.stablePath, sizeof(slot.stablePath), found[d].path);
+			slot.path = slot.stablePath = storePath(found[d].path);
 			CopyString(slot.volumeLabel, sizeof(slot.volumeLabel), found[d].label);
-			if(found[d].isCard)
+			if(found[d].name[0] != '\0')
+				CopyString(slot.name, sizeof(slot.name), found[d].name);
+			else if(found[d].isCard)
 				CopyString(slot.name, sizeof(slot.name), "SD Card");
 			else
 				snprintf(slot.name, sizeof(slot.name), "USB Storage %d", i + 1);
@@ -337,12 +353,14 @@ void SdlFileSystemDriver::pollStorageDevices(int removedIds[MAX_STORAGE_DEVICES]
 
 const char * SdlFileSystemDriver::getDevicePrefix(int device) const
 {
+	MutexLock guard(lock);
 	const int idx = findDeviceIndex(device);
 	return idx < 0 ? "" : devices[idx].stablePath;
 }
 
 const char * SdlFileSystemDriver::getMountPath(int device) const
 {
+	MutexLock guard(lock);
 	const int idx = findDeviceIndex(device);
 	if(idx < 0 || !devices[idx].isMounted || devices[idx].path[0] == '\0')
 		return "";
@@ -351,14 +369,14 @@ const char * SdlFileSystemDriver::getMountPath(int device) const
 
 const int * SdlFileSystemDriver::getValidLoadDevices(int & outCount) const
 {
-	static const int devices[] = { DEVICE_AUTO, DEVICE_SD, DEVICE_USB, DEVICE_USB2, DEVICE_USB3 };
+	static const int devices[] = { DEVICE_AUTO, DEVICE_HOME_DIR, DEVICE_USB, DEVICE_USB2, DEVICE_USB3 };
 	outCount = sizeof(devices) / sizeof(devices[0]);
 	return devices;
 }
 
 const int * SdlFileSystemDriver::getValidSaveDevices(int & outCount) const
 {
-	static const int devices[] = { DEVICE_AUTO, DEVICE_SD, DEVICE_USB, DEVICE_USB2, DEVICE_USB3 };
+	static const int devices[] = { DEVICE_AUTO, DEVICE_HOME_DIR, DEVICE_USB, DEVICE_USB2, DEVICE_USB3 };
 	outCount = sizeof(devices) / sizeof(devices[0]);
 	return devices;
 }

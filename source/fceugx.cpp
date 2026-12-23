@@ -110,7 +110,7 @@ int main(int, char *[])
 	if(argc > 0 && argv[0] != nullptr)
 		CreateAppPath(argv[0]);
 	#elif defined(__SWITCH__) || defined(__linux__)
-	if(platform->getFileSystem()->getPath(appPath, sizeof(appPath), DEVICE_SD, APPFOLDER))
+	if(platform->getFileSystem()->getPath(appPath, sizeof(appPath), platform->getFileSystem()->getAppDevice(), APPFOLDER))
 		CreateDirectory(appPath);
 	#endif
 

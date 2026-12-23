@@ -28,6 +28,7 @@ enum Device
 	DEVICE_SD_SLOTB,     //!< GameCube memory card slot B
 	DEVICE_SD_PORT2,     //!< GameCube SD Gecko in memory card slot B
 	DEVICE_SD_GCLOADER,
+	DEVICE_HOME_DIR,     //!< the user's home folder (Linux)
 	DEVICE_LENGTH
 };
 
@@ -116,6 +117,9 @@ class FileSystemDriver
 			(void)relative;
 			return getMountPath(device);
 		}
+
+		//! The device the app's own files are on
+		virtual int getAppDevice() const { return DEVICE_SD; }
 
 		//! The folder settings files belong in, where the platform has a fixed one, else ""
 		virtual const char * getConfigFolder() const { return ""; }

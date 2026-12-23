@@ -359,25 +359,21 @@ void GetDefaultFolderPath(char *folderPath, const char *folderName) {
     sprintf(folderPath, "%s/%s", APPFOLDER, folderName);
 }
 
-#ifdef __linux__
-// ROMs are the user's own files, so on Home they are somewhere easy to see rather than with the app's data
+// ROMs are the user's own files, so in the home folder they are somewhere easy to see rather than
+// with the app's data
 #define HOME_ROM_FOLDER "Games/NES"
-#endif
 
 void GetDefaultRomFolder(char *folderPath, int device) {
-#ifdef __linux__
-	if(device == DEVICE_SD || device == DEVICE_AUTO) {
+	if(device == DEVICE_AUTO)
+		device = platform->getFileSystem()->getAppDevice();
+
+	if(device == DEVICE_HOME_DIR)
 		strcpy(folderPath, HOME_ROM_FOLDER);
-		return;
-	}
-#else
-	(void)device;
-#endif
-	GetDefaultFolderPath(folderPath, loadFolder[LOADFOLDER_ROMS].name);
+	else
+		GetDefaultFolderPath(folderPath, loadFolder[LOADFOLDER_ROMS].name);
 }
 
 void UpdateDefaultRomFolder() {
-#ifdef __linux__
 	if(EmuSettings.loadDevice <= DEVICE_AUTO)
 		return;
 
@@ -397,7 +393,6 @@ void UpdateDefaultRomFolder() {
 	char fullPath[MAXPATHLEN];
 	if(!MakeFilePathForFolderPath(fullPath, EmuSettings.loadDevice, current) || !DirExists(fullPath))
 		GetDefaultRomFolder(EmuSettings.loadFolder, EmuSettings.loadDevice);
-#endif
 }
 
 bool MakeFilePathForFolderPath(char *fullPath, int device, const char *folder) {
@@ -877,6 +872,7 @@ static int DeviceIcon(int deviceId)
 {
 	switch(deviceId)
 	{
+		case DEVICE_HOME_DIR: return ICON_HOME_FOLDER;
 		case DEVICE_SD:
 		case DEVICE_SD_SLOTA:
 		case DEVICE_SD_SLOTB:
