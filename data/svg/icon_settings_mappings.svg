@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#2B3440" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Outer body -->
+  <rect x="6" y="18" width="52" height="28" rx="3" fill="#D9E2EC"/>
+  <!-- Dark inner faceplate -->
+  <rect x="10" y="23" width="44" height="19" rx="1.5" fill="#48566A"/>
+  <!-- D-Pad -->
+  <path d="M18.5 27.5h3v3.5h3.5v3h-3.5v3.5h-3V34H15v-3h3.5v-3.5z" fill="#2B3440" stroke="#F4F6F8" stroke-width="1"/>
+  <!-- Center bars -->
+  <rect x="28" y="26" width="11" height="2.2" rx="1" fill="#9AA5B1" stroke="none"/>
+  <rect x="28" y="30" width="11" height="2.2" rx="1" fill="#9AA5B1" stroke="none"/>
+  <!-- Select & Start -->
+  <rect x="28" y="35.5" width="4.5" height="2" rx="1" fill="#2B3440" stroke="#F4F6F8" stroke-width="0.9"/>
+  <rect x="34.5" y="35.5" width="4.5" height="2" rx="1" fill="#2B3440" stroke="#F4F6F8" stroke-width="0.9"/>
+  <!-- B & A buttons -->
+  <rect x="42" y="33" width="5" height="5" rx="1" fill="#F4F6F8" stroke="none"/>
+  <circle cx="44.5" cy="35.5" r="2" fill="#C43C3C" stroke="none"/>
+  <rect x="48" y="33" width="5" height="5" rx="1" fill="#F4F6F8" stroke="none"/>
+  <circle cx="50.5" cy="35.5" r="2" fill="#C43C3C" stroke="none"/>
+</svg>

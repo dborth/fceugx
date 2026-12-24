@@ -1892,11 +1892,11 @@ static int MenuGame()
 	trigHome.setButtonOnlyTrigger(-1, INPUT_BTN_HOME);
 	trigB.setSecondaryTrigger();
 	
-	MenuLargeButton mappingBtn("Button Mappings", &iconMappings, MenuSpreadX(-200), 138);
+	MenuLargeButton mappingBtn("Button Mappings", &iconMappings, -MenuTileStep(), 138);
 
 	MenuLargeButton saveBtn("Saves", &iconSave, 0, 138);
 
-	MenuLargeButton resetBtn("Reset", &iconReset, MenuSpreadX(200), 138);
+	MenuLargeButton resetBtn("Reset", &iconReset, MenuTileStep(), 138);
 
 	// Second row: the controller chip (a popover), Game Genie, and Game Settings
 	UiScope ui;
@@ -1906,7 +1906,7 @@ static int MenuGame()
 	GuiCard& controllerChip = MenuPopover_Chip(ui, row2W, "CONTROLLER", [](UiText& t){ t.set(ControllerChipValue()); });
 	controllerChip.onClick([&controllerRequest]{ controllerRequest = true; });
 	controllerChip.setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
-	controllerChip.setPosition(MenuSpreadX(-200), 286);
+	controllerChip.setPosition(-MenuTileStep(), 280);
 
 	// Game Genie is a button with an on/off switch inside it: it flips where it is, rather than opening a popover.
 	// It takes effect when the game is reset (or the next game is loaded).
@@ -1924,7 +1924,7 @@ static int MenuGame()
 	MenuButtonShape genieBtnImg(MenuButtonShape::NORMAL, row2W);
 	GuiButton genieBtn(row2W, MENU_BTN_NORMAL_H);
 	genieBtn.setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
-	genieBtn.setPosition(0, 280);
+	genieBtn.setPosition(0, 274);
 	genieBtn.setLabel(&genieBtnTxt);
 	genieBtn.setImage(&genieBtnImg);
 	genieBtn.setIcon(&genieSwitch);
@@ -1935,7 +1935,7 @@ static int MenuGame()
 	MenuButtonShape gameSettingsBtnImg(MenuButtonShape::NORMAL, row2W);
 	GuiButton gameSettingsBtn(row2W, MENU_BTN_NORMAL_H);
 	gameSettingsBtn.setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
-	gameSettingsBtn.setPosition(MenuSpreadX(200), 280);
+	gameSettingsBtn.setPosition(MenuTileStep(), 274);
 	gameSettingsBtn.setLabel(&gameSettingsBtnTxt);
 	gameSettingsBtn.setImage(&gameSettingsBtnImg);
 	gameSettingsBtn.setTrigger(trigA);
@@ -3344,15 +3344,15 @@ static int MenuGameSettings()
 	trigHome.setButtonOnlyTrigger(-1, INPUT_BTN_HOME);
 	trigB.setSecondaryTrigger();
 	
-	MenuLargeButton emulationBtn("Emulation", &iconEmulation, MenuSpreadX(-108), 110, MenuTileBtnW());
+	MenuLargeButton emulationBtn("Emulation", &iconEmulation, -MenuTileStep() / 2, 108);
 
-	MenuLargeButton videoBtn("Video", &iconVideo, MenuSpreadX(108), 110, MenuTileBtnW());
+	MenuLargeButton videoBtn("Video", &iconVideo, MenuTileStep() / 2, 108);
 
-	MenuLargeButton screenshotBtn("Screenshot", &iconScreenshot, MenuSpreadX(-108), 242, MenuTileBtnW());
+	MenuLargeButton screenshotBtn("Screenshot", &iconScreenshot, -MenuTileStep() / 2, 244);
 		
 	// With no cheats loaded the button says so (it can still be clicked, and explains)
 	const bool haveCheats = numcheats > 0;
-	MenuLargeButton cheatsBtn(haveCheats ? "Cheats" : "Cheats (none)", &iconCheats, MenuSpreadX(108), 242, MenuTileBtnW());
+	MenuLargeButton cheatsBtn(haveCheats ? "Cheats" : "Cheats (none)", &iconCheats, MenuTileStep() / 2, 244);
 	if(!haveCheats)
 	{
 		cheatsBtn.labelTxt.setColor((PixelColor){110, 110, 110, 255});
@@ -4127,13 +4127,13 @@ static int MenuSettings()
 	GuiTrigger trigB;
 	trigB.setSecondaryTrigger();
 
-	MenuLargeButton storageBtn("Storage", &iconFile, MenuSpreadX(-108), 116, MenuTileBtnW());
+	MenuLargeButton storageBtn("Storage", &iconFile, -MenuTileStep() / 2, 108);
 
-	MenuLargeButton menuBtn("Menu", &iconMenu, MenuSpreadX(108), 116, MenuTileBtnW());
+	MenuLargeButton menuBtn("Menu", &iconMenu, MenuTileStep() / 2, 108);
 
-	MenuLargeButton networkBtn("Network Share", &iconNetwork, MenuSpreadX(-108), 250, MenuTileBtnW());
+	MenuLargeButton networkBtn("Network Share", &iconNetwork, -MenuTileStep() / 2, 244);
 	
-	MenuLargeButton creditsBtn("Credits", &iconCredits, MenuSpreadX(108), 250, MenuTileBtnW());
+	MenuLargeButton creditsBtn("Credits", &iconCredits, MenuTileStep() / 2, 244);
 
 	GuiImageData iconBack(icon_back_png);
 	GuiImageData iconReset(icon_reset_png);
