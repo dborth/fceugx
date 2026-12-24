@@ -69,7 +69,7 @@ Every push builds automatically. Grab the latest continuous-integration build:
 [fceugx-gamecube]: https://github.com/dborth/fceugx/releases/download/Pre-release/FCEUltraGX-GameCube.zip
 [fceugx-wiiu]: https://github.com/dborth/fceugx/releases/download/Pre-release/FCEUltraGX-WiiU.zip
 [fceugx-switch]: https://github.com/dborth/fceugx/releases/download/Pre-release/FCEUltraGX-Switch.zip
-[fceugx-linux]: https://github.com/dborth/fceugx/releases/download/Pre-release/FCEUltraGX-Linux.zip
+[fceugx-linux]: https://github.com/dborth/fceugx/releases/download/Pre-release/FCEUltraGX-Linux.tar.gz
 
 > The Wii build also runs unmodified in **vWii** (the Wii U's built-in Wii-compatibility mode), including via Virtual Console-style injection. The Wii U build is a separate, **native** Wii U (Aroma) application — see [Wii U](#wii-u) below for how the three options compare.
 
@@ -306,9 +306,9 @@ The picture is drawn at 1080p whether you are docked or handheld; the console sc
 
 The Linux build runs on SteamOS and on any Linux desktop with Vulkan. It starts fullscreen at the desktop's resolution, or in a 1280x720 window if `LIBGUI_WINDOWED=1` is set, and **F11** switches between the two.
 
-1. Download the Linux build (`FCEUltraGX-Linux.zip` above). It is for 64-bit x86 (x86_64) systems with glibc 2.38 or newer.
-2. Extract it to a folder of your choice. Keep the `lib/` folder next to `fceugx-linux`: it holds the libraries your system may not have (SDL3, Tremor and mxml).
-3. Run `./fceugx-linux`. If your unzip tool dropped the permission to run it, first use `chmod +x fceugx-linux`.
+1. Download the Linux build (`FCEUltraGX-Linux.tar.gz` above). It is built for the current SteamOS, on 64-bit x86 (x86_64). Desktop distributions need glibc 2.41 or newer.
+2. Extract it to a folder of your choice, which makes a `fceugx` folder. Keep the `lib/` folder next to `fceugx-linux`: it holds the libraries your system may not have (SDL3, Tremor and mxml).
+3. Run `./fceugx-linux` from that folder.
 
 - **Starting a game.** `fceugx-linux` opens the game list. `fceugx-linux /path/to/game.nes` starts straight into that game; it must be in your home folder or on a removable drive. In Steam, add `fceugx-linux` as a non-Steam game and put the path in its launch options.
 - **Files.** Settings are in `~/.config/fceugx/`. Put your ROMs in `~/Games/NES/`. Everything else is in `~/.local/share/fceugx/`: `saves/`, `cheats/`, `screenshots/`, `covers/` and `artwork/`. `XDG_CONFIG_HOME` and `XDG_DATA_HOME` are honoured when they point inside your home folder. ROMs can also be kept anywhere else in your home folder: browse to them, and the folder is remembered. A removable drive (an SD card or USB drive the system has mounted under `/run/media` or `/media`) is listed as a storage device, up to three at a time, and is read for games and saves like the SD card is, using a `fceugx/` folder at its root (ROMs in `fceugx/roms/`). Snapshots are interchangeable with the other versions.
