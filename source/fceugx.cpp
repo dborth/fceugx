@@ -43,7 +43,10 @@
 	#include "drivers/ogc/gamecube/vm/vmalloc.h"
 #endif
 
-#ifdef HW_DOL
+#ifdef LIBGUI_HOST // the menu preview on a PC (test/preview)
+#include "HostPlatform.h"
+static HostPlatform platformInstance;
+#elif defined(HW_DOL)
 #include "drivers/ogc/gamecube/GameCubePlatform.h"
 static GameCubePlatform platformInstance;
 #elif HW_RVL
