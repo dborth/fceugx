@@ -83,6 +83,7 @@ void NxEmulatorVideo::resetVideo()
 {
 	const float tw = (float)videoDriver->getTargetWidth();
 	const float th = (float)videoDriver->getTargetHeight();
+	placedHeight = videoDriver->getTargetHeight();
 	const bool correct = EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_CORRECTION_16_9;
 
 	// Base size as a fraction of the screen: full height, and either the
@@ -104,7 +105,7 @@ void NxEmulatorVideo::resetVideo()
 	frame.h = roundf(frame.h * th) / th;
 
 	// The menu's blurred background is drawn on the canvas, so the rect is kept in canvas pixels too
-	const ViewTransform& view = videoDriver->getView();
+	const ViewTransform& view = videoDriver->getTargetView();
 	quadX = (frame.x * tw - view.x) / view.scaleX;
 	quadY = (frame.y * th - view.y) / view.scaleY;
 	quadWidth = frame.w * tw / view.scaleX;
@@ -127,7 +128,7 @@ bool NxEmulatorVideo::mapPointerToFrame(float canvasX, float canvasY, bool, int*
 	if (frame.w <= 0.0f || frame.h <= 0.0f) // resetVideo() hasn't run yet
 		return false;
 
-	const ViewTransform& view = videoDriver->getView();
+	const ViewTransform& view = videoDriver->getTargetView();
 	float u = ((view.x + canvasX * view.scaleX) / videoDriver->getTargetWidth() - frame.x) / frame.w;
 	float v = ((view.y + canvasY * view.scaleY) / videoDriver->getTargetHeight() - frame.y) / frame.h;
 	u = u < 0.0f ? 0.0f : (u > 1.0f ? 1.0f : u);
@@ -237,6 +238,8 @@ void NxEmulatorVideo::drawGame()
 	bool linear = EmuSettings.videoBilinearFilter || sharp;
 	const NxTexture* source = texture;
 
+	videoDriver->useTargetResolution();
+
 	// The ScaleFX passes draw offscreen, so they go first
 	if(EmuSettings.videoUpscalingFilter != UPSCALE_SCALEFX)
 		scalefx.release();
@@ -276,6 +279,10 @@ void NxEmulatorVideo::presentFrame(const uint8_t* buffer)
 
 		if(!texture || texture->width != width || texture->height != height)
 			rebuildTexture(width, height);
+
+		// Docked or undocked: place the picture on the new pixel grid
+		if(placedHeight != videoDriver->getTargetHeight())
+			resetVideo();
 
 		if(texture)
 		{

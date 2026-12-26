@@ -51,6 +51,7 @@ class NxEmulatorVideo : public EmulatorVideoDriver
 		FrameRect frame;
 		// The same rect in UI-canvas pixels: what is drawn, and mirrored into gameScreenPng
 		float quadX, quadY, quadWidth, quadHeight;
+		int placedHeight = 0; // target height the placement was computed for
 
 		// Raw NES framebuffer (palette indices) passed to the most recent
 		// presentFrame() - reused by readFrameRGB24() so screenshots don't
