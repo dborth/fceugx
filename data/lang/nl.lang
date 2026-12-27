@@ -91,6 +91,9 @@ msgstr "Omlaag"
 msgid "DOWN"
 msgstr "OMLAAG"
 
+msgid "Drive not found!"
+msgstr "Schijf niet gevonden!"
+
 msgid "Dutch"
 msgstr "Nederlands"
 
@@ -166,14 +169,23 @@ msgstr "Spel Timen"
 msgid "GameCube Controller"
 msgstr "GameCube Controller"
 
+msgid "Gamepad"
+msgstr "Gamepad"
+
 msgid "German"
 msgstr "Duits"
 
 msgid "Go Back"
 msgstr "Ga Terug"
 
+msgid "Home Folder"
+msgstr "Thuismap"
+
 msgid "Horizontal"
 msgstr "Horizontaal"
+
+msgid "Host and share must be filled in."
+msgstr "Host en gedeelde map moeten ingevuld zijn."
 
 msgid "Information"
 msgstr "Informatie"
@@ -196,6 +208,9 @@ msgstr "Italiaans"
 msgid "Japanese"
 msgstr "Japans"
 
+msgid "Keyboard + Mouse"
+msgstr "Toetsenbord + muis"
+
 msgid "Korean"
 msgstr "Koreaans"
 
@@ -210,6 +225,9 @@ msgstr "Links"
 
 msgid "LEFT"
 msgstr "LINKS"
+
+msgid "Left Stick Pointer"
+msgstr "Aanwijzer linkerstick"
 
 msgid "Load"
 msgstr "Openen"
@@ -261,6 +279,9 @@ msgstr "Netwerk"
 
 msgid "Network Share"
 msgstr "Gedeelde map"
+
+msgid "Network shares are not available on Linux."
+msgstr "Gedeelde mappen zijn niet beschikbaar op Linux."
 
 msgid "New"
 msgstr "Nieuw"
@@ -414,6 +435,12 @@ msgstr "Spaans"
 
 msgid "Sprite Limit"
 msgstr "Sprite Limiet"
+
+msgid "The server did not answer."
+msgstr "De server heeft niet geantwoord."
+
+msgid "Unable to connect to the share."
+msgstr "Verbinden met de gedeelde map is mislukt."
 
 msgid "Unable to initialize network!"
 msgstr "Kan netwerk niet initialiseren!"

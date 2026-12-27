@@ -94,6 +94,9 @@ msgstr "Aşağı"
 msgid "DOWN"
 msgstr "AŞAĞI"
 
+msgid "Drive not found!"
+msgstr "Sürücü bulunamadı!"
+
 msgid "Dutch"
 msgstr "Flemenkçe"
 
@@ -169,14 +172,23 @@ msgstr "Oyun Zamanlaması"
 msgid "GameCube Controller"
 msgstr "GameCube Oyun Kumandası"
 
+msgid "Gamepad"
+msgstr "Oyun Kumandası"
+
 msgid "German"
 msgstr "Almanca"
 
 msgid "Go Back"
 msgstr "Geri Dön"
 
+msgid "Home Folder"
+msgstr "Ana Klasör"
+
 msgid "Horizontal"
 msgstr "Yatay"
+
+msgid "Host and share must be filled in."
+msgstr "Sunucu ve paylaşım adı doldurulmalıdır."
 
 msgid "Information"
 msgstr "Bilgi"
@@ -199,6 +211,9 @@ msgstr "İtalyanca"
 msgid "Japanese"
 msgstr "Japonca"
 
+msgid "Keyboard + Mouse"
+msgstr "Klavye + Fare"
+
 msgid "Korean"
 msgstr "Korece"
 
@@ -213,6 +228,9 @@ msgstr "Sol"
 
 msgid "LEFT"
 msgstr "SOL"
+
+msgid "Left Stick Pointer"
+msgstr "Sol Çubukla İmleç"
 
 msgid "Load"
 msgstr "Yükle"
@@ -264,6 +282,9 @@ msgstr "Ağ"
 
 msgid "Network Share"
 msgstr "Ağ Paylaşımı"
+
+msgid "Network shares are not available on Linux."
+msgstr "Ağ paylaşımları Linux'ta kullanılamıyor."
 
 msgid "New"
 msgstr "Yeni"
@@ -423,6 +444,12 @@ msgstr "Sprite Sınırı"
 
 msgid "Start"
 msgstr "Start"
+
+msgid "The server did not answer."
+msgstr "Sunucu yanıt vermedi."
+
+msgid "Unable to connect to the share."
+msgstr "Paylaşıma bağlanılamadı."
 
 msgid "Unable to initialize network!"
 msgstr "Ağ başlatılamıyor!"

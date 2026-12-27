@@ -94,6 +94,9 @@ msgstr "下"
 msgid "DOWN"
 msgstr "下"
 
+msgid "Drive not found!"
+msgstr "ドライブが見つかりません"
+
 msgid "Dutch"
 msgstr "オランダ語"
 
@@ -169,14 +172,23 @@ msgstr "ゲームの速度"
 msgid "GameCube Controller"
 msgstr "GCコントローラ"
 
+msgid "Gamepad"
+msgstr "ゲームパッド"
+
 msgid "German"
 msgstr "ドイツ語"
 
 msgid "Go Back"
 msgstr "戻る"
 
+msgid "Home Folder"
+msgstr "ホームフォルダ"
+
 msgid "Horizontal"
 msgstr "横方向"
+
+msgid "Host and share must be filled in."
+msgstr "ホスト名と共有名を入力してください"
 
 msgid "Information"
 msgstr "情報"
@@ -199,6 +211,9 @@ msgstr "イタリア語"
 msgid "Japanese"
 msgstr "日本語"
 
+msgid "Keyboard + Mouse"
+msgstr "キーボード + マウス"
+
 msgid "Korean"
 msgstr "韓国語"
 
@@ -213,6 +228,9 @@ msgstr "左"
 
 msgid "LEFT"
 msgstr "左"
+
+msgid "Left Stick Pointer"
+msgstr "左スティックでポインター操作"
 
 msgid "Load"
 msgstr "ロード"
@@ -264,6 +282,9 @@ msgstr "ネットワーク"
 
 msgid "Network Share"
 msgstr "ネットワーク共有"
+
+msgid "Network shares are not available on Linux."
+msgstr "Linuxではネットワーク共有を利用できません"
 
 msgid "New"
 msgstr "新しい"
@@ -423,6 +444,12 @@ msgstr "スプライト制限"
 
 msgid "Start"
 msgstr "スタート"
+
+msgid "The server did not answer."
+msgstr "サーバーから応答がありません"
+
+msgid "Unable to connect to the share."
+msgstr "共有に接続できません"
 
 msgid "Unable to initialize network!"
 msgstr "接続できませんでした"
