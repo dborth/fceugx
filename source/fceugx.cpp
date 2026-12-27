@@ -212,7 +212,7 @@ int main(int, char *[])
 		if(!autoboot) {
 			platform->getAudio()->startMenuAudio();
 
-			SetStickPointerEnabled(true); // In the menu the left stick moves the pointer; in the game it does not
+			SetStickPointerEnabled(EmuSettings.stickPointer); // In the menu the left stick can move the pointer; in the game it never does
 
 			if(!romLoaded)
 				MainMenu(MENU_GAMESELECTION);
