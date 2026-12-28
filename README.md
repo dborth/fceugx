@@ -572,7 +572,7 @@ Press **Home** while playing to open the in-game menu (Saves, Button Mappings, R
 - **Saves** manages your Snapshots and the game's Cartridge Save, and sets the Save Mode (see [Saves](#saves)).
 - **Button Mappings** opens the [button mapping](#button-mappings) screen.
 - **Reset** resets the current game.
-- **Controller** chooses which controller is being emulated: two controllers, four controllers (Four Score), or the Zapper.
+- **Controller** chooses which controller is being emulated: two controllers, four controllers (Four Score), or the Zapper. **Automatic** follows the game: loading one in the built-in list, or whose header asks for it, plugs in the Zapper or Four Score. Another choice lasts until a game is loaded again.
 - **Game Settings** has Emulation, Video, Screenshot, and Cheats (your loaded cheat codes, below).
 
 ## Saves

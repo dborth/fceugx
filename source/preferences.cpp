@@ -40,6 +40,7 @@
 #include "fileop.h"
 #include "videosupport.h"
 #include "pad.h"
+#include "gameprofile.h"
 
 #ifdef HW_RVL
 #include "drivers/ogc/wii/WiiPlatform.h"
@@ -617,7 +618,7 @@ void DefaultSettings()
 #endif
 
 	EmuSettings.timing = TIMING_AUTOMATIC;
-	EmuSettings.controller = CTRL_PAD2; // NES pad, Four Score, Zapper
+	GameProfile_UseDetected(); // follows the game that is loaded
 	EmuSettings.crosshair = true; // show zapper crosshair
 	EmuSettings.spriteLimit = true; // enforce 8 sprite limit
 	EmuSettings.gameGenie = false;

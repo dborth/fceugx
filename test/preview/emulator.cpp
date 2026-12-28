@@ -5,6 +5,7 @@
  * and audio drivers. Nothing is emulated. When a menu change calls something
  * new, the link fails: add it here.
  ***************************************************************************/
+#include <stdlib.h>
 #include <string.h>
 #include "HostPlatform.h"
 #include "drivers/EmulatorAudioDriver.h"
@@ -112,10 +113,17 @@ void ResetNES() {}
 void ResetGameLoaded() {}
 int FDSLoad(const char *, FCEUFILE *) { return 0; }
 int NSFLoad(const char *, FCEUFILE *) { return 0; }
-int iNESLoad(const char *, FCEUFILE *, int) { return LOADER_OK; } // every ROM "loads"
+// the loaded cartridge: the application asks for its CRC (ines.cpp)
+uint32 iNESGameCRC32 = 0;
+
+// every ROM "loads". PREVIEW_CRC=24598791 makes it one the database knows (Duck Hunt)
+int iNESLoad(const char *, FCEUFILE *, int)
+{
+	const char * crc = getenv("PREVIEW_CRC");
+	iNESGameCRC32 = crc ? (uint32)strtoul(crc, nullptr, 16) : 0;
+	return LOADER_OK;
+}
 int UNIFLoad(const char *, FCEUFILE *) { return 0; }
 uint16_t little_endian_conv_16(uint16_t v) { return v; }
 uint32_t little_endian_conv_32(uint32_t v) { return v; }
 
-// the loaded cartridge: the application asks for its CRC (ines.cpp)
-uint32 iNESGameCRC32 = 0;

@@ -19,6 +19,9 @@ msgstr "Individuazione Automatica"
 msgid "Automatic (Recommended)"
 msgstr "Automatico (Raccomandato)"
 
+msgid "Automatic: %s"
+msgstr "Automatico: %s"
+
 msgid "B (Rapid)"
 msgstr "B (Rapido)"
 
@@ -147,6 +150,9 @@ msgstr "File BIOS FDS non trovato!"
 
 msgid "Fire"
 msgstr "Fuoco"
+
+msgid "Follows the game that is loaded."
+msgstr "Si adatta al gioco caricato."
 
 msgid "French"
 msgstr "Francese"

@@ -22,6 +22,9 @@ msgstr "Automático"
 msgid "Automatic (Recommended)"
 msgstr "Automático (Recomendado)"
 
+msgid "Automatic: %s"
+msgstr "Automático: %s"
+
 msgid "B (Rapid)"
 msgstr "B (Rápido)"
 
@@ -150,6 +153,9 @@ msgstr "Ficheiro de BIOS de FDS (Famicom Disk System) não encontrado!"
 
 msgid "Fire"
 msgstr "Fogo"
+
+msgid "Follows the game that is loaded."
+msgstr "Acompanha o jogo carregado."
 
 msgid "French"
 msgstr "Francês"

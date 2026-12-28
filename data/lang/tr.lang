@@ -22,6 +22,9 @@ msgstr "Otomatik"
 msgid "Automatic (Recommended)"
 msgstr "Otomatik (Önerilen)"
 
+msgid "Automatic: %s"
+msgstr "Otomatik: %s"
+
 msgid "B (Rapid)"
 msgstr "B (Seri)"
 
@@ -150,6 +153,9 @@ msgstr "FDS BIOS dosyası bulunamadı!"
 
 msgid "Fire"
 msgstr "Ateş"
+
+msgid "Follows the game that is loaded."
+msgstr "Yüklenen oyuna göre ayarlanır."
 
 msgid "French"
 msgstr "Fransızca"

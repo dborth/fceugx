@@ -508,7 +508,9 @@ static unsigned char DecodeJoy(unsigned short chan)
 			}
 		}
 
-		if (button_pressed && !zapper_triggered) {
+		// On the Vs. System the Zapper's second button is the coin slot, which the pad must not add to.
+		// Elsewhere the two are separate devices, and a game may use both at once
+		if (button_pressed && !(zapper_triggered && GameInfo->type == GIT_VSUNI)) {
 			if (rapidAlternator && nespadmap[i] == RAPID_A) {
 				J |= JOY_A;
 			}

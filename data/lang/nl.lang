@@ -19,6 +19,9 @@ msgstr "Automatisch Detecteren"
 msgid "Automatic (Recommended)"
 msgstr "Automatisch (Aanbevolen)"
 
+msgid "Automatic: %s"
+msgstr "Automatisch: %s"
+
 msgid "B (Rapid)"
 msgstr "B (Snel)"
 
@@ -147,6 +150,9 @@ msgstr "FDS BIOS bestand kan niet gevonden worden!"
 
 msgid "Fire"
 msgstr "Vuren"
+
+msgid "Follows the game that is loaded."
+msgstr "Volgt het geladen spel."
 
 msgid "French"
 msgstr "Frans"

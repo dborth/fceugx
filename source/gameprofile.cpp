@@ -10,34 +10,80 @@
 #include "preferences.h"
 #include "playerseats.h"
 #include "gameprofile.h"
+#include "gamedb.h"
+#include "fceultra/types.h"
+#include "fceultra/git.h"
+#include "fceultra/fceu.h"
+
+extern int eoptions; // fceugx.cpp
 
 static GameProfile profile;
+static bool overridden = false;
+static int bundleController = -1; //!< what a bundle's settings chose for its one game
 
-//!Looks the game up. There is no database yet: every game is unknown
+//!What the database knows, and what the core worked out from the NES 2.0 header or its own table
 static GameProfile Lookup(uint32_t crc)
 {
-	(void)crc;
-	// (iNESGameCRC32 is of the PRG and CHR data, without the header)
-	return GameProfile();
+	const GameDbRecord record = GameDbLookup(crc);
+	GameProfile game;
+	game.players = record.players;
+
+	const bool coreZapper = GameInfo && (GameInfo->input[0] == SI_ZAPPER || GameInfo->input[1] == SI_ZAPPER);
+
+	if(record.device == GameDevice::Zapper || coreZapper)
+	{
+		game.controller = CTRL_ZAPPER;
+	}
+	// by the list or the header, never the player count: many 3+ player games pass one pad around
+	else if(record.padPorts == 4 || (eoptions & NES20_FOURSCORE))
+	{
+		game.controller = CTRL_PAD4;
+		game.multitap = true;
+	}
+	return game;
 }
 
 void GameProfile_Load(uint32_t crc)
 {
+	// a bundle's settings say what its one game uses: keep that before it is changed
+	if(Bundle_Active() && bundleController < 0)
+		bundleController = EmuSettings.controller;
+
 	profile = Lookup(crc);
 	PlayerSeats::Reset();
-
-	if(profile.controller >= 0)
-		EmuSettings.controller = profile.controller;
-	else if(!Bundle_Active()) // a bundle's settings say what its one game uses
-		EmuSettings.controller = profile.players > 2 ? CTRL_PAD4 : CTRL_PAD2;
+	GameProfile_UseDetected();
 }
+
+int GameProfile_DetectedController()
+{
+	if(profile.controller >= 0)
+		return profile.controller;
+	return bundleController >= 0 ? bundleController : CTRL_PAD2;
+}
+
+void GameProfile_SetController(int ctrl)
+{
+	EmuSettings.controller = ctrl;
+	overridden = true;
+}
+
+void GameProfile_UseDetected()
+{
+	EmuSettings.controller = GameProfile_DetectedController();
+	overridden = false;
+}
+
+bool GameProfile_IsOverridden() { return overridden; }
 
 PlayersSetup GameProfile_PlayersSetup()
 {
-	const int most = EmuSettings.controller == CTRL_PAD4 ? 4 : 2;
+	// the Zapper takes player 2's port
+	const int most = EmuSettings.controller == CTRL_PAD4 ? 4 : EmuSettings.controller == CTRL_ZAPPER ? 1 : 2;
+	// a Four Score game whose count in the data is low or missing still gets every place
+	const bool counted = profile.players > 0 && !(profile.multitap && profile.players < 3);
 	PlayersSetup setup;
-	setup.places = profile.players > 0 ? std::min(profile.players, most) : most;
-	if(profile.players > 2 && EmuSettings.controller == CTRL_PAD2)
+	setup.places = counted ? std::min(profile.players, most) : most;
+	if(profile.multitap && EmuSettings.controller == CTRL_PAD2)
 	{
 		setup.notice = "Players 3 and 4 need the Four Score.";
 		setup.action = "Turn on";
@@ -47,5 +93,5 @@ PlayersSetup GameProfile_PlayersSetup()
 
 void GameProfile_ApplyAction()
 {
-	EmuSettings.controller = CTRL_PAD4;
+	GameProfile_SetController(CTRL_PAD4);
 }

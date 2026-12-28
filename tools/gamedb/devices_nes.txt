@@ -1,0 +1,56 @@
+# Curated NES accessories. One game per line:  title | accessory | port
+#
+# title      No-Intro name without the "(Region)" part; every region and revision of it matches
+# accessory  zapper or fourscore
+# port       always 2
+#
+# The entry names what is plugged in automatically when the game loads. FCE Ultra's own table and
+# the NES 2.0 header are honoured too, so this only needs what they miss.
+
+# --- Zapper (en.wikipedia.org/wiki/NES_Zapper) ---
+# Track & Field II is left out: the Zapper would take player 2's port for one exhibition event.
+Adventures of Bayou Billy, The | zapper | 2
+Baby Boomer | zapper | 2
+Barker Bill's Trick Shooting | zapper | 2
+Chiller | zapper | 2
+Day Dreamin' Davey | zapper | 2
+Duck Hunt | zapper | 2
+Freedom Force | zapper | 2
+Gotcha! - The Sport! | zapper | 2
+Gumshoe | zapper | 2
+Hogan's Alley | zapper | 2
+Laser Invasion | zapper | 2
+Lone Ranger, The | zapper | 2
+Mechanized Attack | zapper | 2
+Operation Wolf | zapper | 2
+Shooting Range | zapper | 2
+To the Earth | zapper | 2
+Wild Gunman | zapper | 2
+# The combination cartridge: without this Duck Hunt cannot be played from it
+Super Mario Bros. + Duck Hunt | zapper | 2
+
+# --- Four Score (en.wikipedia.org/wiki/NES_Four_Score, licensed games) ---
+# Smash T.V. is left out: it gives each of two players two pads, which the menus do not show.
+# Famicom-only four player games need the Hori adapter, which the front end does not offer.
+Bomberman II | fourscore | 2
+Championship Bowling | fourscore | 2
+Danny Sullivan's Indy Heat | fourscore | 2
+Gauntlet II | fourscore | 2
+Greg Norman's Golf Power | fourscore | 2
+Harlem Globetrotters | fourscore | 2
+Kings of the Beach - Professional Beach Volleyball | fourscore | 2
+M.U.L.E. | fourscore | 2
+Magic Johnson's Fast Break | fourscore | 2
+Monster Truck Rally | fourscore | 2
+NES Play Action Football | fourscore | 2
+Nightmare on Elm Street, A | fourscore | 2
+Nintendo World Cup | fourscore | 2
+R.C. Pro-Am II | fourscore | 2
+Rackets & Rivals | fourscore | 2
+Roundball - 2-on-2 Challenge | fourscore | 2
+Spot - The Video Game | fourscore | 2
+Super Jeopardy! | fourscore | 2
+Ivan 'Ironman' Stewart's Super Off Road | fourscore | 2
+Super Spike V'Ball | fourscore | 2
+Swords and Serpents | fourscore | 2
+Chris Evert & Ivan Lendl in Top Players' Tennis | fourscore | 2

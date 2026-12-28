@@ -27,6 +27,10 @@
 #include "fileop.h"
 #include "filebrowser.h"
 #include "cheatmgr.h"
+#include "gameprofile.h"
+
+extern uint32 iNESGameCRC32; // ines.cpp
+extern int eoptions;          // fceugx.cpp
 
 bool romLoaded = false;
 
@@ -62,6 +66,10 @@ int GCMemROM(int size)
 	fceufp->mode = FCEUFILE::READ; // read only
 	EMUFILE_MEMFILE *fceumem = new EMUFILE_MEMFILE(nesrom, size);
 	fceufp->stream = fceumem;
+
+	// only an iNES load sets these: start clean, so nothing is left from the last game
+	iNESGameCRC32 = 0;
+	eoptions &= ~NES20_FOURSCORE;
 
 	int loadResult = iNESLoad(romFilename, fceufp, 1);
 

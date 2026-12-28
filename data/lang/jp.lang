@@ -22,6 +22,9 @@ msgstr "自動"
 msgid "Automatic (Recommended)"
 msgstr "自動(おすすめ)"
 
+msgid "Automatic: %s"
+msgstr "自動: %s"
+
 msgid "B (Rapid)"
 msgstr "B (連打)"
 
@@ -150,6 +153,9 @@ msgstr "disksys.romが見つかりません"
 
 msgid "Fire"
 msgstr "ファイア"
+
+msgid "Follows the game that is loaded."
+msgstr "読み込んだゲームに合わせます。"
 
 msgid "French"
 msgstr "フランス語"

@@ -31,6 +31,9 @@ msgstr "自动"
 msgid "Automatic (Recommended)"
 msgstr "自动（推荐）"
 
+msgid "Automatic: %s"
+msgstr "自动：%s"
+
 msgid "B (Rapid)"
 msgstr "B（连发）"
 
@@ -129,6 +132,9 @@ msgstr "下"
 
 msgid "Drive not found!"
 msgstr "未找到驱动器！"
+
+msgid "Follows the game that is loaded."
+msgstr "根据载入的游戏决定。"
 
 msgid "Gamepad"
 msgstr "游戏手柄"
