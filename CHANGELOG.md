@@ -2,6 +2,12 @@
 
 All notable changes to FCE Ultra GX are recorded here, newest first. For the current features and setup instructions, see [README.md](README.md).
 
+## Unreleased
+* GameCube: the pointer the left stick moves in the menus is now drawn. It was there but invisible, so the selection seemed to disappear
+* Left and Right now step through everything on a screen such as the in-game menu, in reading order and wrapping round, instead of jumping between rows and stopping short
+* A D-pad press now puts the left stick's pointer away at once, instead of appearing to do nothing for a few seconds
+* Fixed the buttons under the in-game menu's tiles crowding each other when one is selected
+
 ## 4.1.0 - December 24, 2026
 * **Nintendo Switch.** A native build for Switch, run from the Homebrew Menu, in handheld and docked mode with output up to 1080p. Menus, sound, saves, cheats, the game list, and storage (SD, up to three USB drives, and SMB network shares) all work as on the other versions, with the touch screen in the menus and the **ScaleFX** and **Sharp Bilinear** upscalers plus scanlines. Pro Controller, Joy-Con pairs, handheld mode and a single sideways Joy-Con each have their own button mappings, and the in-game menu opens with the right stick or L + R + +, since the Switch does not give applications the HOME button. Pressing HOME, sleeping the console, or closing the software saves first. Snapshots are interchangeable with the Wii, Wii U and GameCube versions. See [README.md](https://github.com/dborth/fceugx#switch).
 * **SteamOS and Linux.** A native build for SteamOS and desktop Linux, on SDL3 with Vulkan (SDL_GPU): `make -f Makefile.linux`. Menus, sound, saves, cheats, the game list and touch work as on the other versions, with the **ScaleFX** and **Sharp Bilinear** upscalers plus scanlines. Any SDL gamepad has its own button mappings, as do the keyboard and mouse. A handheld's own controls share Player 1 with an external gamepad instead of taking a player of their own, and show in the GamePad slot with the system's battery. In Game Mode the touch screen scrolls and taps like a finger, and the mouse wheel steps through the menus, and `fceugx-linux game.nes` starts straight into a game. Files are in `fceugx/` in your home folder, and removable drives the system has mounted are listed as storage. Network shares are left to the operating system. See [README.md](https://github.com/dborth/fceugx#linux-steamos).

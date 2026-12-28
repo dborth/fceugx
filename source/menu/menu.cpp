@@ -94,10 +94,8 @@ static_assert((int)GameBrowserView::List == BROWSERVIEW_LIST && (int)GameBrowser
 // all in listcontrols.h: read with ListActionPressed(), drawn from ListControls. The three icons at the top
 // right of the list's card, and the tabs, can always be clicked.
 
-#ifndef HW_DOL
 static GuiImageData * pointer[4];
 static GuiImage cursorImg[4];
-#endif
 
 static GuiTrigger * trigA = nullptr;
 
@@ -408,7 +406,6 @@ static void ProcessInputData() {
 static void DrawGui() {
 	menu->mainWindow.draw();
 
-	#ifndef HW_DOL
 	for(int i = 3; i >= 0; i--)
 	{
 		const InputPadData & pad = controller[i]->getPadData();
@@ -419,7 +416,6 @@ static void DrawGui() {
 			cursorImg[i].draw();
 		}
 	}
-	#endif
 
 	platform->getVideo()->renderMenu();
 }
@@ -1912,12 +1908,17 @@ static int MenuGame()
 	// Second row: the controller chip (a popover), Game Genie, and Game Settings
 	UiScope ui;
 	bool controllerRequest = false;
-	// Row 2 uses the same width and columns as the large buttons above it
+	// Row 2 is centred by its own widths, not set in the columns above: Game Settings is as wide as its
+	// translation needs, and the gaps close up when that is long
 	const int row2W = MenuLargeBtnW();
+	const int gameSettingsW = MenuCompactButton::widthFor("Game Settings");
+	const int row2Room = platform->getVideo()->getScreenWidth() - 2 * 16 - 2 * row2W - gameSettingsW;
+	const int row2Gap = std::min(MENU_TILE_GAP, row2Room / 2);
+	const int row2Left = -(2 * row2W + gameSettingsW + 2 * row2Gap) / 2;
 	GuiCard& controllerChip = MenuPopover_Chip(ui, row2W, "CONTROLLER", [](UiText& t){ t.set(ControllerChipValue()); });
 	controllerChip.onClick([&controllerRequest]{ controllerRequest = true; });
 	controllerChip.setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
-	controllerChip.setPosition(-MenuTileStep(), 280);
+	controllerChip.setPosition(row2Left + row2W / 2, 280);
 
 	// Game Genie is a button with an on/off switch inside it: it flips where it is, rather than opening a popover.
 	// It takes effect when the game is reset (or the next game is loaded).
@@ -1935,7 +1936,7 @@ static int MenuGame()
 	MenuButtonShape genieBtnImg(MenuButtonShape::COMPACT, row2W);
 	GuiButton genieBtn(row2W, MENU_BTN_COMPACT_H);
 	genieBtn.setAlignment(ALIGN_H::CENTRE, ALIGN_V::TOP);
-	genieBtn.setPosition(0, 280);
+	genieBtn.setPosition(row2Left + row2W + row2Gap + row2W / 2, 280);
 	genieBtn.setLabel(&genieBtnTxt);
 	genieBtn.setImage(&genieBtnImg);
 	genieBtn.setIcon(&genieSwitch);
@@ -1943,7 +1944,8 @@ static int MenuGame()
 	genieBtn.setEffectGrow();
 
 	GuiImageData iconGameSettings(icon_game_settings_png);
-	MenuCompactButton gameSettingsBtn("Game Settings", &iconGameSettings, ALIGN_H::CENTRE, ALIGN_V::TOP, MenuTileStep(), 280);
+	MenuCompactButton gameSettingsBtn("Game Settings", &iconGameSettings, ALIGN_H::CENTRE, ALIGN_V::TOP,
+		-row2Left - gameSettingsW / 2, 280);
 
 	GuiImageData iconMainMenu(EmuSettings.autoloadGame ? icon_exit_png : icon_home_png);
 	MenuCompactButton mainmenuBtn(EmuSettings.autoloadGame ? "Exit" : "Main Menu", &iconMainMenu, ALIGN_H::CENTRE, ALIGN_V::BOTTOM, 0, MENU_SETTINGS_BTN_Y);
@@ -5047,14 +5049,12 @@ void MainMenu (int selection)
 
 	if(firstRun)
 	{
-		#ifndef HW_DOL
 		pointer[0] = new GuiImageData(player1_point_png);
 		pointer[1] = new GuiImageData(player2_point_png);
 		pointer[2] = new GuiImageData(player3_point_png);
 		pointer[3] = new GuiImageData(player4_point_png);
 		for(int i = 0; i < 4; i++)
 			cursorImg[i].setImage(pointer[i]);
-		#endif
 
 		trigA = new GuiTrigger;
 		trigA->setPrimaryTrigger();
