@@ -17,6 +17,8 @@
 #include "fceugx.h"
 #include "fceusupport.h"
 #include "menu/menu.h"
+#include "gameprofile.h"
+extern uint32 iNESGameCRC32; // ines.cpp
 #include "filebrowser.h"
 #include "fileop.h"
 #include "pad.h"
@@ -846,6 +848,7 @@ int BrowserLoadFile()
 		if(GCMemROM(filesize) > 0)
 		{
 			romLoaded = true;
+			GameProfile_Load(iNESGameCRC32);
 			ClearPlayingFrom(); // a new game does not start from the last game's snapshot
 
 			AutoLoadOnGameOpen();

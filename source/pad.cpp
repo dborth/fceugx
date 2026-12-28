@@ -11,6 +11,7 @@
 #include "fceugx.h"
 #include "fceusupport.h"
 #include "pad.h"
+#include "playerseats.h"
 #include "menu/menu.h"
 #include "videosupport.h"
 #include "filebrowser.h"
@@ -630,8 +631,9 @@ bool isMenuRequested()
 
 bool IsTurboModeInputPressed()
 {
-	if (!controller[0]) return false;
-	const InputPadData& pad = controller[0]->getPadData();
+	const int first = PlayerSeats::ChannelFor(0); // fast forward is Player 1's
+	if (first < 0 || !controller[first]) return false;
+	const InputPadData& pad = controller[first]->getPadData();
 
 	switch(EmuSettings.turboModeButton)
 	{
@@ -681,7 +683,7 @@ bool IsTurboModeInputPressed()
 void GetJoy()
 {
 	JSReturn = 0; // reset buttons pressed
-	unsigned char pad[4];
+	unsigned char pad[4] = {0};
 	short i;
 
 	platform->getInput()->update();
@@ -699,8 +701,13 @@ void GetJoy()
 		return; // JSReturn is 0
 	}
 
+	// every channel is read (the Zapper is aimed by whichever can point), even one that is no player
 	for (i = 0; i < 4; i++)
-		pad[playerMapping[i]] = DecodeJoy(i);
+	{
+		const unsigned char joy = DecodeJoy(i);
+		if (playerMapping[i] >= 0)
+			pad[playerMapping[i]] = joy;
+	}
 
 	JSReturn = pad[0] | pad[1] << 8 | pad[2] << 16 | pad[3] << 24;
 }

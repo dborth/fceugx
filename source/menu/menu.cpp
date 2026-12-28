@@ -50,6 +50,8 @@
 #include "coverflow/CoverFlowConfig.h"
 #include "menuart.h"
 #include "controllerstatus.h"
+#include "playerspanel.h"
+#include "gameprofile.h"
 #include "utils/decompress.h"
 #include "utils/pngcodec.h"
 
@@ -1783,59 +1785,6 @@ static int MenuGameSelection()
 	return selection;
 }
 
-#ifndef HW_DOL
-static int playerMappingChan = 0;
-
-static void PlayerMappingWindowUpdate(void * ptr, int dir)
-{
-	GuiButton * b = (GuiButton *)ptr;
-	if(b->getState() == STATE::CLICKED)
-	{
-		playerMapping[playerMappingChan] += dir;
-
-		if(playerMapping[playerMappingChan] > 3)
-			playerMapping[playerMappingChan] = 0;
-		if(playerMapping[playerMappingChan] < 0)
-			playerMapping[playerMappingChan] = 3;
-
-		settingText->setFormat("Player %d", playerMapping[playerMappingChan]+1);
-		b->resetState();
-	}
-}
-
-static void PlayerMappingWindowLeftClick(void * ptr) { PlayerMappingWindowUpdate(ptr, -1); }
-static void PlayerMappingWindowRightClick(void * ptr) { PlayerMappingWindowUpdate(ptr, +1); }
-
-static void PlayerMappingWindow(int chan)
-{
-	playerMappingChan = chan;
-
-	GuiWindow * w = new GuiWindow(300,250);
-	w->setAlignment(ALIGN_H::CENTRE, ALIGN_V::MIDDLE);
-
-	MenuArrowButton arrowLeftBtn(SHAPE::TRIANGLE_LEFT, ALIGN_H::LEFT, ALIGN_V::MIDDLE, 0, 0, PlayerMappingWindowLeftClick);
-
-	MenuArrowButton arrowRightBtn(SHAPE::TRIANGLE_RIGHT, ALIGN_H::RIGHT, ALIGN_V::MIDDLE, 0, 0, PlayerMappingWindowRightClick);
-
-	settingText = new GuiText(nullptr, 22, (PixelColor){0, 0, 0, 255});
-	settingText->setFormat("Player %d", playerMapping[playerMappingChan]+1);
-
-	w->append(&arrowLeftBtn);
-	w->append(&arrowRightBtn);
-	w->append(settingText);
-
-	const std::string title = TrFormat("Player Mapping - Controller %d", chan+1);
-
-	int previousPlayerMapping = playerMapping[playerMappingChan];
-
-	if(!SettingWindow(title.c_str(),w))
-		playerMapping[playerMappingChan] = previousPlayerMapping; // undo changes
-
-	delete(w);
-	delete(settingText);
-}
-#endif
-
 /****************************************************************************
  * FlushEmulatorAudio
  *
@@ -1965,7 +1914,6 @@ static int MenuGame()
 
 	#ifndef HW_DOL
 	ControllerStatus controllerStatus(trigA);
-	int controllerClicked;
 	#endif
 
 	GuiWindow w(platform->getVideo()->getScreenWidth(), platform->getVideo()->getScreenHeight());
@@ -1978,6 +1926,8 @@ static int MenuGame()
 	w.append(&gameSettingsBtn);
 		
 	#ifndef HW_DOL
+	controllerStatus.setPlaces(GameProfile_PlayersSetup().places);
+	controllerStatus.update();
 	controllerStatus.appendTo(w);
 	#endif
 
@@ -2022,6 +1972,7 @@ static int MenuGame()
 		if(!UpdateGui()) return MENU_EXIT;
 
 		#ifndef HW_DOL
+		controllerStatus.setPlaces(GameProfile_PlayersSetup().places);
 		controllerStatus.update();
 		#endif
 
@@ -2087,9 +2038,12 @@ static int MenuGame()
 			selection = MENU_GAMESETTINGS;
 		}
 #ifndef HW_DOL
-		else if((controllerClicked = controllerStatus.clicked()) >= 0)
+		else if(controllerStatus.clicked())
 		{
-			PlayerMappingWindow(controllerClicked);
+			if(RunPlayersPanel(GameProfile_PlayersSetup(), controllerStatus))
+				GameProfile_ApplyAction();
+			controllerStatus.setPlaces(GameProfile_PlayersSetup().places);
+			SelectButton(w, controllerStatus.button());
 		}
 #endif
 		else if(mainmenuBtn.getState() == STATE::CLICKED)

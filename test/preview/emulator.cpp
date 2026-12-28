@@ -116,3 +116,6 @@ int iNESLoad(const char *, FCEUFILE *, int) { return LOADER_OK; } // every ROM "
 int UNIFLoad(const char *, FCEUFILE *) { return 0; }
 uint16_t little_endian_conv_16(uint16_t v) { return v; }
 uint32_t little_endian_conv_32(uint32_t v) { return v; }
+
+// the loaded cartridge: the application asks for its CRC (ines.cpp)
+uint32 iNESGameCRC32 = 0;
