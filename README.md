@@ -298,7 +298,7 @@ Quitting FCE Ultra GX from its own **Exit** button returns you to the Homebrew M
 
 #### Video
 
-The picture is drawn at 1080p whether you are docked or handheld; the console scales it to the handheld screen. The **ScaleFX** and **Sharp Bilinear** upscalers and the **Scanline Overlay** are available (see [Video](#video)); the default is **Sharp Bilinear**, with **16:9** aspect ratio correction on.
+The picture is drawn at 1080p docked and 720p handheld. The **ScaleFX** and **Sharp Bilinear** upscalers and the **Scanline Overlay** are available (see [Video](#video)); the default is **Sharp Bilinear**, with **16:9** aspect ratio correction on.
 
 ---
 
