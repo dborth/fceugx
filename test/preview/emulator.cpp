@@ -100,6 +100,8 @@ void FCEUI_SetLowPass(int) {}
 void FCEUI_SetInput(int, ESI, void *, int) {}
 void FCEUI_SetInputFourscore(bool) {}
 void FCEUI_VSUniCoin() {}
+void FCEUI_FDSInsert() {}
+void FCEUI_FDSSelect() {}
 int FCEUI_GetCurrentVidSystem(int * first, int * last) { if(first) *first = 0; if(last) *last = 239; return 0; }
 bool FCEUSS_LoadFP(EMUFILE *, ENUM_SSLOADPARAMS) { return false; }
 bool FCEUSS_SaveMS(EMUFILE *, int) { return false; }

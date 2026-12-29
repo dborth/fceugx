@@ -28,6 +28,11 @@
 
 int playerMapping[4] = {0,1,2,3};
 
+// An FDS disk switch in progress: eject, then select the next side and insert it, with the game given time to see each
+enum class FdsSwitch { IDLE, EJECT, INSERT, SETTLE };
+static FdsSwitch fdsSwitch = FdsSwitch::IDLE;
+static int fdsSwitchFrames = 0; // emulated frames spent in the current step
+
 static uint32 JSReturn = 0;
 void *InputDPR;
 
@@ -522,7 +527,7 @@ static unsigned char DecodeJoy(unsigned short chan)
 			}
 			else {
 				if (GameInfo->type == GIT_FDS) {
-					if (FDSSwitchRequested == 0) FDSSwitchRequested = 1;
+					if (fdsSwitch == FdsSwitch::IDLE) fdsSwitch = FdsSwitch::EJECT;
 				} else if (GameInfo->type == GIT_VSUNI) {
 					FCEUI_VSUniCoin();
 				}
@@ -531,6 +536,40 @@ static unsigned char DecodeJoy(unsigned short chan)
 	}
 
 	return J;
+}
+
+void FDSSwitchReset()
+{
+	fdsSwitch = FdsSwitch::IDLE;
+	fdsSwitchFrames = 0;
+}
+
+void FDSSwitchUpdate()
+{
+	switch(fdsSwitch)
+	{
+		case FdsSwitch::IDLE:
+			return;
+		case FdsSwitch::EJECT:
+			FCEUI_FDSInsert(); // inserts or ejects, and a disk is in
+			fdsSwitch = FdsSwitch::INSERT;
+			fdsSwitchFrames = 0;
+			break;
+		case FdsSwitch::INSERT:
+			if(fdsSwitchFrames > 60)
+			{
+				FCEUI_FDSSelect(); // next side
+				FCEUI_FDSInsert();
+				fdsSwitch = FdsSwitch::SETTLE;
+				fdsSwitchFrames = 0;
+			}
+			break;
+		case FdsSwitch::SETTLE: // ignore the button for a while
+			if(fdsSwitchFrames > 200)
+				FDSSwitchReset();
+			break;
+	}
+	fdsSwitchFrames++;
 }
 
 //! Whether this controller has both stick clicks

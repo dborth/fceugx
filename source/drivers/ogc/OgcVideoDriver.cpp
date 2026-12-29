@@ -38,7 +38,6 @@ static Mtx GXmodelView2D;
 
 static volatile uint32_t systemFrameTimer = 0; // incremented from the retrace callback
 static bool progressive = false;
-static int FDSTimer = 0;
 
 /****************************************************************************
  * VideoThreading
@@ -96,37 +95,6 @@ static inline void copy_to_xfb (u32)
 
 	// Plain assignment: ++ on a volatile is deprecated in C++20. Only this callback writes it.
 	systemFrameTimer = systemFrameTimer + 1;
-
-	// FDS switch disk requested - need to eject, select, and insert
-	// but not all at once!
-	if(FDSSwitchRequested)
-	{
-		switch(FDSSwitchRequested)
-		{
-			case 1:
-				FDSSwitchRequested++;
-				FCEUI_FDSInsert(); // eject disk
-				FDSTimer = 0;
-				break;
-			case 2:
-				if(FDSTimer > 60)
-				{
-					FDSSwitchRequested++;
-					FDSTimer = 0;
-					FCEUI_FDSSelect(); // select other side
-					FCEUI_FDSInsert(); // insert disk
-				}
-				break;
-			case 3:
-				if(FDSTimer > 200)
-				{
-					FDSSwitchRequested = 0;
-					FDSTimer = 0;
-				}
-				break;
-		}
-		FDSTimer++;
-	}
 }
 
 uint32_t OgcVideoDriver::getFrameTimer()

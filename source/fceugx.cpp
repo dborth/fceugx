@@ -292,6 +292,7 @@ int main(int, char *[])
 			else
 				FCEUD_UpdateLeft(gfx, sound, ssize);
 
+			FDSSwitchUpdate();
 			SyncSpeed();
 
 			if(event == SystemEvent::ResetRequested)

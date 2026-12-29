@@ -22,6 +22,8 @@ extern uint32_t btnmap[CTRL_BTN_MAPPINGS][INPUT_HW_MAX][MAXJP];
 void SetControllers();
 void ResetControls(int cc = -1, int wc = -1);
 void GetJoy();
+void FDSSwitchUpdate(); //!< once per emulated frame: carries out a disk switch the FDS button asked for
+void FDSSwitchReset();
 bool isMenuRequested();
 
 #endif

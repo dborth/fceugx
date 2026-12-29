@@ -25,7 +25,6 @@
 
 #include "utils/pngcodec.h"
 
-int FDSSwitchRequested;
 
 GameScreenPng gameScreenPng;
 

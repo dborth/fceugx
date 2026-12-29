@@ -131,6 +131,7 @@ int GCMemROM(int size)
 			if(FSettings.GameGenie)
 				OpenGameGenie();
 		PowerNES();
+		FDSSwitchReset(); // nothing left over from the last game
 
 		//if(GameInfo->type!=GIT_NSF)
 		//	FCEU_LoadGamePalette();

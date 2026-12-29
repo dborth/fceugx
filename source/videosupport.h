@@ -64,7 +64,6 @@ typedef struct
 extern GameScreenPng gameScreenPng;
 
 extern struct st_palettes palettes[];
-extern int FDSSwitchRequested;
 extern bool shutter_3d_mode;
 extern bool AnaglyphPaletteValid;
 extern bool anaglyph_3d_mode;
