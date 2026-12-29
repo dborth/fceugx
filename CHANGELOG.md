@@ -6,7 +6,7 @@ All notable changes to FCE Ultra GX are recorded here, newest first. For the cur
 * **FDS disk switching on Switch, Wii U and SteamOS/Linux.** The disk switch button (L by default on most controllers) now changes disk sides. It only worked on GameCube and Wii
 * **The right controller for each game, automatically.** Loading a game plugs in the Zapper or Four Score it takes, when the game is in the built-in list or its header says so, and the Players screen shows only the places it has. **Automatic** in the Controller menu shows the choice; picking another lasts until a game is loaded again
 * With the Zapper plugged in, firing no longer stops the pad's buttons from working
-* **Players** screen in the in-game menu, replacing the one-controller-at-a-time player mapping windows. The controller strip in the footer is now a button: it opens one screen where every connected controller can be moved between players or set to not play, and two controllers swap rather than doubling up. Only as many places as the current setup takes are shown
+* **Players** screen in the in-game menu, replacing the one-controller-at-a-time player mapping windows. In a game for two or more, arrows beside the controller strip open one screen where each controller moves between players, and two controllers swap rather than doubling up. The Wii U GamePad is always Player 1. In a single-player game every controller is Player 1. The strip no longer has P1 to P4 labels
 * Player assignments now start over each time a game is loaded, and fast forward follows Player 1
 * The Controller setting now starts over at the default each time a game is loaded
 * Fixed stray button presses after players were reassigned

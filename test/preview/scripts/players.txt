@@ -1,5 +1,5 @@
-# Load the first game, then tour the Players button and panel with three controllers
-pads 3
+# Load the first game, then tour the player strip and panel
+pads 2
 wait 90
 press down
 press a
@@ -7,19 +7,16 @@ wait 90
 press home
 wait 60
 snap players-strip
-press down 2
-press left
+point 207 407
+wait 10
 snap players-selected
 press a
 wait 40
 snap players-panel
+nopoint
 press right
-wait 10
+wait 40
 snap players-moved
-press down
-press right 4
-wait 10
-snap players-out
-press b
+press a
 wait 30
 snap players-closed
