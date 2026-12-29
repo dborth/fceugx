@@ -3,6 +3,7 @@
 All notable changes to FCE Ultra GX are recorded here, newest first. For the current features and setup instructions, see [README.md](README.md).
 
 ## Unreleased
+* Fixed uneven gaps between the bars of the controller battery icons, on TVs most of all
 * **FDS disk switching on Switch, Wii U and SteamOS/Linux.** The disk switch button (L by default on most controllers) now changes disk sides. It only worked on GameCube and Wii
 * **The right controller for each game, automatically.** Loading a game plugs in the Zapper or Four Score it takes, when the game is in the built-in list or its header says so, and the Players screen shows only the places it has. **Automatic** in the Controller menu shows the choice; picking another lasts until a game is loaded again. Choosing NES Controllers yourself gives a second player a place, even in a game the list has as single-player
 * With the Zapper plugged in, firing no longer stops the pad's buttons from working
