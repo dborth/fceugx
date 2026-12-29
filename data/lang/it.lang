@@ -1329,3 +1329,30 @@ msgstr "Il file ROM compresso è troppo grande da decomprimere!"
 
 msgid "Unsupported file size!"
 msgstr "Dimensione del file non supportata!"
+
+msgid "Players"
+msgstr "Giocatori"
+
+msgid "Done"
+msgstr "Fatto"
+
+msgid "Player 1"
+msgstr "Giocatore 1"
+
+msgid "Player 2"
+msgstr "Giocatore 2"
+
+msgid "Player 3"
+msgstr "Giocatore 3"
+
+msgid "Player 4"
+msgstr "Giocatore 4"
+
+msgid "Not playing"
+msgstr "Non in gioco"
+
+msgid "Players 3 and 4 need the Four Score."
+msgstr "I giocatori 3 e 4 richiedono il Four Score."
+
+msgid "Turn on"
+msgstr "Attiva"

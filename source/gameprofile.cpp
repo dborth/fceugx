@@ -79,8 +79,12 @@ PlayersSetup GameProfile_PlayersSetup()
 {
 	// the Zapper takes player 2's port
 	const int most = EmuSettings.controller == CTRL_PAD4 ? 4 : EmuSettings.controller == CTRL_ZAPPER ? 1 : 2;
+	// Controllers chosen by the player get every place they give: the list may have the game wrong, and
+	// this is the way round it. A Four Score game's count is known, so it keeps it
+	const bool portsChosen = overridden && !profile.multitap &&
+		(EmuSettings.controller == CTRL_PAD2 || EmuSettings.controller == CTRL_PAD4);
 	// a Four Score game whose count in the data is low or missing still gets every place
-	const bool counted = profile.players > 0 && !(profile.multitap && profile.players < 3);
+	const bool counted = !portsChosen && profile.players > 0 && !(profile.multitap && profile.players < 3);
 	PlayersSetup setup;
 	setup.places = counted ? std::min(profile.players, most) : most;
 	if(profile.multitap && EmuSettings.controller == CTRL_PAD2)

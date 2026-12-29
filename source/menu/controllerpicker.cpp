@@ -61,7 +61,9 @@ bool ChooseController(const GuiPopover::Anchor& anchor)
 		items.push_back(it);
 	}
 
-	const int chosen = MenuPopover_Pick(Tr("Which controller is being emulated?"), items, anchor);
+	PickerOptions options;
+	options.width = 320;	// "Automatic: NES Controllers (4)" is much longer in some languages
+	const int chosen = MenuPopover_Pick(Tr("Which controller is being emulated?"), items, anchor, nullptr, nullptr, &options);
 	if(chosen < 0 || (size_t)chosen > kindCount)
 		return false;
 
