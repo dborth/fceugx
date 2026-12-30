@@ -675,8 +675,8 @@ If your distribution has no `libsdl3-dev` package, leave it out and build SDL3 f
 ```sh
 git clone https://github.com/dborth/fceugx.git
 cd fceugx
-make linux -j3   # Linux    -> fceugx-linux
-./fceugx-linux
+make linux -j3   # Linux    -> executables/fceugx-linux
+./executables/fceugx-linux
 ```
 
 The released Linux build is made in the Steam Linux Runtime 4.0 SDK container, with SDL3, Tremor and mxml packaged in `lib/` beside the binary.

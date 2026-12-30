@@ -19,7 +19,7 @@ export	FREETYPE_LIBS		:=	`$(DEVKITPRO)/portlibs/ppc/bin/powerpc-eabi-pkg-config 
 #---------------------------------------------------------------------------------
 TARGET		:=	fceugx-gc
 TARGETDIR   :=  executables
-BUILD		:=	build_gc
+BUILD		:=	build/gc
 CORE_SOURCES	:=	source/fceultra source/fceultra/boards source/fceultra/input source/fceultra/utils
 SOURCES		:=	source source/menu source/libgui source/widgets source/coverflow source/utils source/utils/sz \
 				source/drivers source/drivers/ogc source/drivers/ogc/gamecube source/drivers/ogc/gamecube/vm \
@@ -69,7 +69,7 @@ LIBDIRS	:= $(PORTLIBS)
 # no real need to edit anything past this point unless you need to add additional
 # rules for different file extensions
 #---------------------------------------------------------------------------------
-ifneq ($(BUILD),$(notdir $(CURDIR)))
+ifeq ($(filter %/$(BUILD),$(CURDIR)),)
 #---------------------------------------------------------------------------------
 
 export OUTPUT	:=	$(CURDIR)/$(TARGETDIR)/$(TARGET)
