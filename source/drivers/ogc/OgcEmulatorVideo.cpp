@@ -43,43 +43,23 @@ static bool IsWideTV()
  * DisplayPixelAspect
  *
  * How wide one horizontal drawing unit is, relative to the height of one
- * vertical unit, as the TV shows them. VI resamples the frame buffer to
- * viWidth samples, and those are not square: a 4:3 picture is about 704 of
- * them on a 480-line signal (702 on a 576-line one). TVs and video adapters
- * vary, so this is close rather than exact.
+ * vertical unit, assuming that unitsW x unitsH units fill the TV screen
  ***************************************************************************/
-static float DisplayPixelAspect(const GXRModeObj *mode, float unitsW, float unitsH)
+static float DisplayPixelAspect(float unitsW, float unitsH)
 {
-	const float sampleAspect = (mode->viTVMode >> 2) == VI_PAL ? 59.0f / 54.0f : 10.0f / 11.0f;
-	const float frameLines = mode->viHeight < 300 ? mode->viHeight * 2.0f : (float)mode->viHeight;
-	const float aspect = (mode->viWidth / unitsW) * sampleAspect / (frameLines / unitsH);
-	return IsWideTV() ? aspect * 4.0f / 3.0f : aspect;
+	const float screenShape = IsWideTV() ? 16.0f / 9.0f : 4.0f / 3.0f;
+	return screenShape * unitsH / unitsW;
 }
 
 /****************************************************************************
  * FitPicture
  *
  * Half-extents of a picture of the given shape (width / height), halfHeight
- * units tall, made smaller if that would not fit across the frame buffer.
- * A width within 3% of the source's own is snapped to it, which gives each
- * source column the same number of screen samples and avoids shimmer.
+ * units tall
  ***************************************************************************/
-static void FitPicture(const GXRModeObj *mode, float shape, float halfHeight, int sourceWidth, int *xscale, int *yscale)
+static void FitPicture(const GXRModeObj *mode, float shape, float halfHeight, int *xscale, int *yscale)
 {
-	float width = halfHeight * shape / DisplayPixelAspect(mode, mode->fbWidth, mode->efbHeight);
-	const float maxWidth = mode->fbWidth / 2.0f;
-
-	if (width > maxWidth)
-	{
-		halfHeight *= maxWidth / width;
-		width = maxWidth;
-	}
-	else if (fabsf(width - sourceWidth) <= sourceWidth * 0.03f)
-	{
-		width = sourceWidth;
-	}
-
-	*xscale = (int)(width + 0.5f);
+	*xscale = (int)(halfHeight * shape / DisplayPixelAspect(mode->fbWidth, mode->efbHeight) + 0.5f);
 	*yscale = (int)(halfHeight + 0.5f);
 }
 
@@ -478,7 +458,10 @@ void OgcEmulatorVideo::updateScaling()
 			const float shape = EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_4_3
 				? 4.0f / 3.0f : (float)NES_WIDTH / NES_HEIGHT;
 			int width, height;
-			FitPicture(vmode, shape, vmode->efbHeight / 2.0f, NES_WIDTH, &width, &height);
+			FitPicture(vmode, shape, vmode->efbHeight / 2.0f, &width, &height);
+			// On a wide TV, exact 4:3 is 1.875x the source width and flickers: use 2x
+			if (EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_4_3 && IsWideTV())
+				width = NES_WIDTH;
 			xscale = width;
 			yscale = height;
 		}
