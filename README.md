@@ -1,4 +1,4 @@
-# FCE Ultra GX
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="doc/logo-dark.svg"><img src="doc/logo.svg" alt="FCE Ultra GX" width="420"></picture></h1>
 
 [github.com/dborth/fceugx](https://github.com/dborth/fceugx) — GPL licensed
 
@@ -6,9 +6,31 @@ FCE Ultra GX is a Nintendo Entertainment System / Famicom emulator for the **Nin
 
 FCE Ultra GX is homebrew — it isn't signed by Nintendo, so your console needs to be set up to run unsigned code first. If you haven't done that yet, jump to **[Installation](#installation)** below; it links to a step-by-step guide for whichever console you have.
 
+## Nightly Builds
+
+Every push builds automatically. Grab the latest continuous-integration build:
+
+| Platform                    | Status                             | Download                                    |
+|-----------------------------|------------------------------------|---------------------------------------------|
+| Wii / vWii                  | [![Build Status][Build]][Actions]  | [![Download][Download]][fceugx-wii]         |
+| GameCube                    | [![Build Status][Build]][Actions]  | [![Download][Download]][fceugx-gamecube]    |
+| Wii U                       | [![Build Status][Build]][Actions]  | [![Download][Download]][fceugx-wiiu]        |
+| Switch                      | [![Build Status][Build]][Actions]  | [![Download][Download]][fceugx-switch]      |
+| Linux (SteamOS)             | [![Build Status][Build]][Actions]  | [![Download][Download]][fceugx-linux]       |
+
+[Actions]: https://github.com/dborth/fceugx/actions/workflows/build.yml
+[Build]: https://github.com/dborth/fceugx/actions/workflows/build.yml/badge.svg
+[Download]: https://img.shields.io/badge/Download-blue
+[fceugx-wii]: https://github.com/dborth/fceugx/releases/download/Pre-release/FCEUltraGX-Wii.zip
+[fceugx-gamecube]: https://github.com/dborth/fceugx/releases/download/Pre-release/FCEUltraGX-GameCube.zip
+[fceugx-wiiu]: https://github.com/dborth/fceugx/releases/download/Pre-release/FCEUltraGX-WiiU.zip
+[fceugx-switch]: https://github.com/dborth/fceugx/releases/download/Pre-release/FCEUltraGX-Switch.zip
+[fceugx-linux]: https://github.com/dborth/fceugx/releases/download/Pre-release/FCEUltraGX-Linux.tar.gz
+
+> The Wii build also runs unmodified in **vWii** (the Wii U's built-in Wii-compatibility mode), including via Virtual Console-style injection. The Wii U build is a separate, **native** Wii U (Aroma) application — see [Wii U](#wii-u) below for how the three options compare.
+
 ## Table of Contents
 
-- [Nightly Builds](#nightly-builds)
 - [Features](#features)
 - [Installation](#installation)
   - [All Platforms: SD Card & Folder Layout](#all-platforms-sd-card--folder-layout)
@@ -47,31 +69,6 @@ FCE Ultra GX is homebrew — it isn't signed by Nintendo, so your console needs 
 - [Links](#links)
 
 > 📜 Looking for version notes? They're in the **[CHANGELOG.md](CHANGELOG.md)**.
-
----
-
-## Nightly Builds
-
-Every push builds automatically. Grab the latest continuous-integration build:
-
-| Platform                    | Status                             | Download                                    |
-|-----------------------------|------------------------------------|---------------------------------------------|
-| Wii / vWii                  | [![Build Status][Build]][Actions]  | [![Download][Download]][fceugx-wii]         |
-| GameCube                    | [![Build Status][Build]][Actions]  | [![Download][Download]][fceugx-gamecube]    |
-| Wii U                       | [![Build Status][Build]][Actions]  | [![Download][Download]][fceugx-wiiu]        |
-| Switch                      | [![Build Status][Build]][Actions]  | [![Download][Download]][fceugx-switch]      |
-| Linux (SteamOS)             | [![Build Status][Build]][Actions]  | [![Download][Download]][fceugx-linux]       |
-
-[Actions]: https://github.com/dborth/fceugx/actions/workflows/build.yml
-[Build]: https://github.com/dborth/fceugx/actions/workflows/build.yml/badge.svg
-[Download]: https://img.shields.io/badge/Download-blue
-[fceugx-wii]: https://github.com/dborth/fceugx/releases/download/Pre-release/FCEUltraGX-Wii.zip
-[fceugx-gamecube]: https://github.com/dborth/fceugx/releases/download/Pre-release/FCEUltraGX-GameCube.zip
-[fceugx-wiiu]: https://github.com/dborth/fceugx/releases/download/Pre-release/FCEUltraGX-WiiU.zip
-[fceugx-switch]: https://github.com/dborth/fceugx/releases/download/Pre-release/FCEUltraGX-Switch.zip
-[fceugx-linux]: https://github.com/dborth/fceugx/releases/download/Pre-release/FCEUltraGX-Linux.tar.gz
-
-> The Wii build also runs unmodified in **vWii** (the Wii U's built-in Wii-compatibility mode), including via Virtual Console-style injection. The Wii U build is a separate, **native** Wii U (Aroma) application — see [Wii U](#wii-u) below for how the three options compare.
 
 ---
 
