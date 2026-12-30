@@ -7,9 +7,9 @@ ifeq ($(strip $(DEVKITPRO)),)
 $(error "Please set DEVKITPRO in your environment. export DEVKITPRO=<path to>devkitPro")
 endif
 
-include $(DEVKITPRO)/libnx/switch_rules
-export	FREETYPE_CFLAGS :=	`$(PORTLIBS)/bin/aarch64-none-elf-pkg-config --cflags freetype2`
-export	FREETYPE_LIBS	:=	`$(PORTLIBS)/bin/aarch64-none-elf-pkg-config --libs --static freetype2`
+include $(DEVKITPRO)/wut/share/wut_rules
+export	FREETYPE_CFLAGS :=	`$(DEVKITPRO)/portlibs/ppc/bin/powerpc-eabi-pkg-config --cflags freetype2`
+export	FREETYPE_LIBS	:=	`$(DEVKITPRO)/portlibs/ppc/bin/powerpc-eabi-pkg-config --libs freetype2`
 
 # Set TOPDIR to the repository root before any sub-make recursion
 TOPDIR ?= $(CURDIR)
@@ -18,27 +18,21 @@ export TOPDIR
 #---------------------------------------------------------------------------------
 # TARGET is the name of the output
 # BUILD is the directory where object files & intermediate files will be placed
-# EXECUTABLES is the directory where final binaries (.elf, .nro) are placed
+# EXECUTABLES is the directory where final binaries (.elf, .rpx, .wuhb) are placed
 # SOURCES is a list of directories containing source code
 # INCLUDES is a list of directories containing extra header files
 #---------------------------------------------------------------------------------
-TARGET		:=	fceugx-switch
-BUILD		:=	build_switch
+TARGET		:=	fceugx-wiiu
+BUILD		:=	build_wiiu
 EXECUTABLES	:=	executables
 
 CORE_SOURCES	:=	source/fceultra source/fceultra/boards source/fceultra/input source/fceultra/utils
 SOURCES		:=	source source/menu source/libgui source/widgets source/coverflow source/utils source/utils/sz \
-				source/drivers source/drivers/nx \
+				source/drivers source/drivers/wut source/drivers/wut/shaders \
 				source/pocketnes source/pocketnes/minilzo \
 				$(CORE_SOURCES)
 INCLUDES	:=	source
-# The deko3d shaders (source/drivers/nx/shaders) are compiled to .dksh and linked in like the data
-DATA		:=	data/images_hd data/sounds data/fonts data/lang source/drivers/nx/shaders
-
-APP_TITLE	:=	FCE Ultra GX
-APP_AUTHOR	:=	dborth
-APP_VERSION	:=	$(shell grep -m1 "define APPVERSION" source/fceugx.h 2>/dev/null | sed 's/.*"\(.*\)".*/\1/')
-APP_ICON	:=	$(TOPDIR)/meta/icon_switch.jpg
+DATA		:=	data/images_hd data/sounds data/fonts data/lang
 
 #---------------------------------------------------------------------------------
 # options for code generation
@@ -56,35 +50,24 @@ CORE_CXXFLAGS	:=	-Wno-register -Wno-catch-value -Wno-class-memaccess -Wno-volati
 
 
 # Using -O3 for emulator performance
-ARCH		:=	-march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE
-
-# NX_USB_STORAGE links libusbhsfs for USB drives. Build with NX_USB_STORAGE=0 to leave it out.
-NX_USB_STORAGE	?=	1
-ifeq ($(NX_USB_STORAGE),1)
-USB_DEFINES	:=	-DNX_USB_STORAGE
-USB_LIBS	:=	-lusbhsfs
-endif
-
-CFLAGS		=	-g -O3 $(WARNFLAGS) $(ARCH) $(INCLUDE) $(FREETYPE_CFLAGS) \
-				-DFCEUGX -D__SWITCH__ -D_GNU_SOURCE $(USB_DEFINES) \
+CFLAGS		=	-g -O3 $(WARNFLAGS) $(MACHDEP) $(INCLUDE) $(FREETYPE_CFLAGS) \
+				-DFCEUGX -D__WIIU__ -D__WUT__ \
 				-DFORMAT_PAL8 -DFRAMESKIP -DPSS_STYLE=1 -DPATH_MAX=1024 -DHAVE_ASPRINTF \
 				-D_SZ_ONE_DIRECTORY -D_LZMA_IN_CB -D_LZMA_OUT_READ \
 				-ffunction-sections -fdata-sections
-CXXFLAGS	=	$(CFLAGS) -std=gnu++17
-ASFLAGS		:=	-g $(ARCH)
-LDFLAGS		=	-specs=$(DEVKITPRO)/libnx/switch.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map) -Wl,--gc-sections
+CXXFLAGS	=	$(CFLAGS) -std=c++17
+LDFLAGS		=	-g $(MACHDEP) $(RPXSPECS) -Wl,-Map,$(notdir $@).map -Wl,--gc-sections
 
 #---------------------------------------------------------------------------------
 # any extra libraries we wish to link with the project
 #---------------------------------------------------------------------------------
-# usbhsfs, deko3d and smb2 come before libnx, which they depend on
-LIBS :=	-lsmb2 $(USB_LIBS) -ldeko3d -lpng -lmxml -lz -lvorbisidec -logg $(FREETYPE_LIBS) -lnx
+LIBS :=	-lsmb2 -liconv -lwut -lmocha -ldvm -lpng -lmxml -lz -lvorbisidec -logg $(FREETYPE_LIBS)
 
 #---------------------------------------------------------------------------------
 # list of directories containing libraries, this must be the top level containing
 # include and lib
 #---------------------------------------------------------------------------------
-LIBDIRS	:= $(PORTLIBS) $(LIBNX)
+LIBDIRS	:= $(PORTLIBS) $(WUT_ROOT) $(WUT_ROOT)/usr
 
 #---------------------------------------------------------------------------------
 # no real need to edit anything past this point unless you need to add additional
@@ -106,8 +89,7 @@ sFILES		:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.s)))
 SFILES		:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.S)))
 BINFILES	:=	$(foreach dir,$(DATA),$(notdir $(wildcard $(dir)/*.ttf) \
 					$(patsubst %.lang,%.mo,$(wildcard $(dir)/*.lang)) $(wildcard $(dir)/*.png) \
-					$(wildcard $(dir)/*.ogg) $(wildcard $(dir)/*.pcm) \
-					$(patsubst %.glsl,%.dksh,$(wildcard $(dir)/*.glsl))))
+					$(wildcard $(dir)/*.ogg) $(wildcard $(dir)/*.pcm)))
 
 #---------------------------------------------------------------------------------
 # use CXX for linking C++ projects, CC for standard C
@@ -147,7 +129,7 @@ export OUTPUT	:=	$(TOPDIR)/$(EXECUTABLES)/$(TARGET)
 $(BUILD):
 	@[ -d $@ ] || mkdir -p $@
 	@[ -d $(TOPDIR)/$(EXECUTABLES) ] || mkdir -p $(TOPDIR)/$(EXECUTABLES)
-	@$(MAKE) --no-print-directory -C $(BUILD) -f $(TOPDIR)/Makefile.switch
+	@$(MAKE) --no-print-directory -C $(BUILD) -f $(TOPDIR)/make/wiiu.mk
 	
 #---------------------------------------------------------------------------------
 clean:
@@ -167,11 +149,18 @@ $(CORE_CXXOFILES): CXXFLAGS += $(CORE_CXXFLAGS)
 #---------------------------------------------------------------------------------
 # main targets
 #---------------------------------------------------------------------------------
-$(OUTPUT).nro	:	$(OUTPUT).elf $(OUTPUT).nacp
+$(OUTPUT).wuhb: $(OUTPUT).rpx
+	@echo packaging $@ ...
+	@$(DEVKITPRO)/tools/bin/wuhbtool $< $@ \
+		--name="FCE Ultra GX" \
+		--short-name="FCE Ultra GX" \
+		--author="dborth" \
+		--icon=$(TOPDIR)/data/meta/icon.png \
+		--tv-image=$(TOPDIR)/data/meta/tv_splash.png \
+		--drc-image=$(TOPDIR)/data/meta/drc_splash.png
 
-$(OUTPUT).elf	:	$(OFILES)
-
-NROFLAGS	+=	--icon=$(APP_ICON) --nacp=$(OUTPUT).nacp
+$(OUTPUT).rpx: $(OUTPUT).elf
+$(OUTPUT).elf: $(OFILES)
 
 $(OFILES_SOURCES): $(HFILES)
 
@@ -182,7 +171,7 @@ $(OFILES_SOURCES): $(HFILES)
 	@echo $(notdir $<)
 	$(bin2o)
 
-.SECONDARY: $(filter %.mo,$(BINFILES)) $(filter %.dksh,$(BINFILES))
+.SECONDARY: $(filter %.mo,$(BINFILES))
 
 %.mo : %.lang
 	@echo msgfmt $(notdir $<)
@@ -203,22 +192,6 @@ $(OFILES_SOURCES): $(HFILES)
 	$(bin2o)
 
 %.pcm.o %_pcm.h : %.pcm
-	@echo $(notdir $<)
-	$(bin2o)
-
-#---------------------------------------------------------------------------------
-# deko3d shaders: GLSL compiled by uam, the stage is taken from the file name
-# (name_vsh.glsl is a vertex shader, name_fsh.glsl a fragment shader)
-#---------------------------------------------------------------------------------
-%_vsh.dksh : %_vsh.glsl
-	@echo {vert} $(notdir $<)
-	@uam -s vert -o $@ $<
-
-%_fsh.dksh : %_fsh.glsl
-	@echo {frag} $(notdir $<)
-	@uam -s frag -o $@ $<
-
-%.dksh.o %_dksh.h : %.dksh
 	@echo $(notdir $<)
 	$(bin2o)
 

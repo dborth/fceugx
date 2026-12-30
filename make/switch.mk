@@ -3,30 +3,42 @@
 #---------------------------------------------------------------------------------
 .SUFFIXES:
 #---------------------------------------------------------------------------------
-ifeq ($(strip $(DEVKITPPC)),)
-$(error "Please set DEVKITPPC in your environment. export DEVKITPPC=<path to>devkitPPC")
+ifeq ($(strip $(DEVKITPRO)),)
+$(error "Please set DEVKITPRO in your environment. export DEVKITPRO=<path to>devkitPro")
 endif
 
-include $(DEVKITPRO)/libogc2/wii_rules
-export	FREETYPE_CFLAGS		:=	`$(DEVKITPRO)/portlibs/ppc/bin/powerpc-eabi-pkg-config --cflags freetype2`
-export	FREETYPE_LIBS		:=	`$(DEVKITPRO)/portlibs/ppc/bin/powerpc-eabi-pkg-config --libs freetype2`
+include $(DEVKITPRO)/libnx/switch_rules
+export	FREETYPE_CFLAGS :=	`$(PORTLIBS)/bin/aarch64-none-elf-pkg-config --cflags freetype2`
+export	FREETYPE_LIBS	:=	`$(PORTLIBS)/bin/aarch64-none-elf-pkg-config --libs --static freetype2`
+
+# Set TOPDIR to the repository root before any sub-make recursion
+TOPDIR ?= $(CURDIR)
+export TOPDIR
 
 #---------------------------------------------------------------------------------
 # TARGET is the name of the output
 # BUILD is the directory where object files & intermediate files will be placed
+# EXECUTABLES is the directory where final binaries (.elf, .nro) are placed
 # SOURCES is a list of directories containing source code
 # INCLUDES is a list of directories containing extra header files
 #---------------------------------------------------------------------------------
-TARGET		:=	fceugx-wii
-TARGETDIR	:=  executables
-BUILD		:=	build_wii
+TARGET		:=	fceugx-switch
+BUILD		:=	build_switch
+EXECUTABLES	:=	executables
+
 CORE_SOURCES	:=	source/fceultra source/fceultra/boards source/fceultra/input source/fceultra/utils
 SOURCES		:=	source source/menu source/libgui source/widgets source/coverflow source/utils source/utils/sz \
-				source/drivers source/drivers/ogc source/drivers/ogc/wii \
+				source/drivers source/drivers/nx \
 				source/pocketnes source/pocketnes/minilzo \
 				$(CORE_SOURCES)
-DATA		:=	data/images data/sounds data/fonts data/lang			
 INCLUDES	:=	source
+# The deko3d shaders (source/drivers/nx/shaders) are compiled to .dksh and linked in like the data
+DATA		:=	data/images_hd data/sounds data/fonts data/lang source/drivers/nx/shaders
+
+APP_TITLE	:=	FCE Ultra GX
+APP_AUTHOR	:=	dborth
+APP_VERSION	:=	$(shell grep -m1 "define APPVERSION" source/fceugx.h 2>/dev/null | sed 's/.*"\(.*\)".*/\1/')
+APP_ICON	:=	$(TOPDIR)/data/meta/icon_switch.jpg
 
 #---------------------------------------------------------------------------------
 # options for code generation
@@ -42,28 +54,37 @@ CORE_WARNFLAGS	:=	-Wall \
 CORE_CFLAGS	:=	-Wno-incompatible-pointer-types
 CORE_CXXFLAGS	:=	-Wno-register -Wno-catch-value -Wno-class-memaccess -Wno-volatile
 
-SHAREDFLAGS	=	-g -O3 $(WARNFLAGS) $(MACHDEP) $(INCLUDE) $(FREETYPE_CFLAGS) \
-				-DFCEUGX \
+
+# Using -O3 for emulator performance
+ARCH		:=	-march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIE
+
+# NX_USB_STORAGE links libusbhsfs for USB drives. Build with NX_USB_STORAGE=0 to leave it out.
+NX_USB_STORAGE	?=	1
+ifeq ($(NX_USB_STORAGE),1)
+USB_DEFINES	:=	-DNX_USB_STORAGE
+USB_LIBS	:=	-lusbhsfs
+endif
+
+CFLAGS		=	-g -O3 $(WARNFLAGS) $(ARCH) $(INCLUDE) $(FREETYPE_CFLAGS) \
+				-DFCEUGX -D__SWITCH__ -D_GNU_SOURCE $(USB_DEFINES) \
 				-DFORMAT_PAL8 -DFRAMESKIP -DPSS_STYLE=1 -DPATH_MAX=1024 -DHAVE_ASPRINTF \
 				-D_SZ_ONE_DIRECTORY -D_LZMA_IN_CB -D_LZMA_OUT_READ \
-				-fomit-frame-pointer -fno-strict-aliasing -ffunction-sections -fdata-sections
-
-CFLAGS		=	$(SHAREDFLAGS)
-CXXFLAGS	=	$(SHAREDFLAGS) -fno-exceptions -fno-rtti -fno-threadsafe-statics
-LDFLAGS		=	-g -O3 $(MACHDEP) -Wl,-Map,$(notdir $@).map -Wl,--gc-sections
-LDFLAGS		+=	-L../buildtools
+				-ffunction-sections -fdata-sections
+CXXFLAGS	=	$(CFLAGS) -std=gnu++17
+ASFLAGS		:=	-g $(ARCH)
+LDFLAGS		=	-specs=$(DEVKITPRO)/libnx/switch.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map) -Wl,--gc-sections
 
 #---------------------------------------------------------------------------------
 # any extra libraries we wish to link with the project
 #---------------------------------------------------------------------------------
-LIBS	:=	-ldi -liso9660 -lpng -lmxml $(FREETYPE_LIBS) \
-			-lfat -lwiiuse -lz -lbte -lasnd -logc -lvorbisidec -logg -lsmb2
+# usbhsfs, deko3d and smb2 come before libnx, which they depend on
+LIBS :=	-lsmb2 $(USB_LIBS) -ldeko3d -lpng -lmxml -lz -lvorbisidec -logg $(FREETYPE_LIBS) -lnx
 
 #---------------------------------------------------------------------------------
 # list of directories containing libraries, this must be the top level containing
 # include and lib
 #---------------------------------------------------------------------------------
-LIBDIRS	:= $(PORTLIBS)
+LIBDIRS	:= $(PORTLIBS) $(LIBNX)
 
 #---------------------------------------------------------------------------------
 # no real need to edit anything past this point unless you need to add additional
@@ -72,12 +93,9 @@ LIBDIRS	:= $(PORTLIBS)
 ifneq ($(BUILD),$(notdir $(CURDIR)))
 #---------------------------------------------------------------------------------
 
-export OUTPUT	:=	$(CURDIR)/$(TARGETDIR)/$(TARGET)
-
-export VPATH	:=	$(foreach dir,$(SOURCES),$(CURDIR)/$(dir)) \
-					$(foreach dir,$(DATA),$(CURDIR)/$(dir))
-
-export DEPSDIR	:=	$(CURDIR)/$(BUILD)
+export VPATH	:=	$(foreach dir,$(SOURCES),$(TOPDIR)/$(dir)) \
+					$(foreach dir,$(DATA),$(TOPDIR)/$(dir))
+export DEPSDIR	:=	$(TOPDIR)/$(BUILD)
 
 #---------------------------------------------------------------------------------
 # automatically build a list of object files for our project
@@ -88,8 +106,9 @@ sFILES		:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.s)))
 SFILES		:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.S)))
 BINFILES	:=	$(foreach dir,$(DATA),$(notdir $(wildcard $(dir)/*.ttf) \
 					$(patsubst %.lang,%.mo,$(wildcard $(dir)/*.lang)) $(wildcard $(dir)/*.png) \
-					$(wildcard $(dir)/*.ogg) $(wildcard $(dir)/*.pcm)))
-	
+					$(wildcard $(dir)/*.ogg) $(wildcard $(dir)/*.pcm) \
+					$(patsubst %.glsl,%.dksh,$(wildcard $(dir)/*.glsl))))
+
 #---------------------------------------------------------------------------------
 # use CXX for linking C++ projects, CC for standard C
 #---------------------------------------------------------------------------------
@@ -100,10 +119,8 @@ else
 endif
 
 export OFILES_BIN	:=	$(addsuffix .o,$(BINFILES))
-
-# Filter out x6502.o so we can build it with custom I-Cache optimized flags
 export OFILES_SOURCES := $(CPPFILES:.cpp=.o) $(CFILES:.c=.o) $(sFILES:.s=.o) $(SFILES:.S=.o)
-export OFILES := $(OFILES_BIN) $(OFILES_SOURCES) x6502.o
+export OFILES := $(OFILES_BIN) $(OFILES_SOURCES)
 
 # the objects built from CORE_SOURCES, which get CORE_WARNFLAGS (see the top of this file)
 export CORE_COFILES	:=	$(foreach dir,$(CORE_SOURCES),$(patsubst %.c,%.o,$(notdir $(wildcard $(dir)/*.c))))
@@ -114,37 +131,28 @@ export HFILES := $(addsuffix .h,$(subst .,_,$(BINFILES)))
 #---------------------------------------------------------------------------------
 # build a list of include paths
 #---------------------------------------------------------------------------------
-export INCLUDE	:=	$(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) \
-					$(foreach dir,$(LIBDIRS),-I$(dir)/include) \
-					-I$(CURDIR)/$(BUILD) \
-					-I$(LIBOGC_INC)
+export INCLUDE	:=	$(foreach dir,$(INCLUDES),-I$(TOPDIR)/$(dir)) \
+				$(foreach dir,$(LIBDIRS),-I$(dir)/include) \
+				-I$(TOPDIR)/$(BUILD)
 
 #---------------------------------------------------------------------------------
 # build a list of library paths
 #---------------------------------------------------------------------------------
-export LIBPATHS	:= -L$(LIBOGC_LIB) $(foreach dir,$(LIBDIRS),-L$(dir)/lib)
+export LIBPATHS	:=	$(foreach dir,$(LIBDIRS),-L$(dir)/lib)
 
-export OUTPUT	:=	$(CURDIR)/$(TARGETDIR)/$(TARGET)
+export OUTPUT	:=	$(TOPDIR)/$(EXECUTABLES)/$(TARGET)
 .PHONY: $(BUILD) clean
 
 #---------------------------------------------------------------------------------
 $(BUILD):
 	@[ -d $@ ] || mkdir -p $@
-	@[ -d $(TARGETDIR) ] || mkdir -p $(TARGETDIR)
-	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile.wii
-
+	@[ -d $(TOPDIR)/$(EXECUTABLES) ] || mkdir -p $(TOPDIR)/$(EXECUTABLES)
+	@$(MAKE) --no-print-directory -C $(BUILD) -f $(TOPDIR)/make/switch.mk
+	
 #---------------------------------------------------------------------------------
 clean:
 	@echo clean ...
-	@rm -fr $(BUILD) $(OUTPUT).elf $(OUTPUT).dol
-
-#---------------------------------------------------------------------------------
-run:
-	wiiload $(OUTPUT).dol
-
-#---------------------------------------------------------------------------------
-reload:
-	wiiload -r $(OUTPUT).dol
+	@rm -fr $(BUILD) $(EXECUTABLES)
 
 #---------------------------------------------------------------------------------
 else
@@ -159,19 +167,22 @@ $(CORE_CXXOFILES): CXXFLAGS += $(CORE_CXXFLAGS)
 #---------------------------------------------------------------------------------
 # main targets
 #---------------------------------------------------------------------------------
-$(OUTPUT).dol: $(OUTPUT).elf
-$(OUTPUT).elf: $(OFILES)
+$(OUTPUT).nro	:	$(OUTPUT).elf $(OUTPUT).nacp
 
-$(OFILES_SOURCES) : $(HFILES)
+$(OUTPUT).elf	:	$(OFILES)
+
+NROFLAGS	+=	--icon=$(APP_ICON) --nacp=$(OUTPUT).nacp
+
+$(OFILES_SOURCES): $(HFILES)
 
 #---------------------------------------------------------------------------------
-# This rule links in binary data with these extensions: ttf mo (compiled from lang) png ogg pcm
+# This rule links in binary data with .ttf, .png, and .mp3 extensions
 #---------------------------------------------------------------------------------
 %.ttf.o %_ttf.h : %.ttf
 	@echo $(notdir $<)
 	$(bin2o)
 
-.SECONDARY: $(filter %.mo,$(BINFILES))
+.SECONDARY: $(filter %.mo,$(BINFILES)) $(filter %.dksh,$(BINFILES))
 
 %.mo : %.lang
 	@echo msgfmt $(notdir $<)
@@ -186,12 +197,28 @@ $(OFILES_SOURCES) : $(HFILES)
 %.png.o %_png.h : %.png
 	@echo $(notdir $<)
 	$(bin2o)
-	
+
 %.ogg.o %_ogg.h : %.ogg
 	@echo $(notdir $<)
 	$(bin2o)
-	
+
 %.pcm.o %_pcm.h : %.pcm
+	@echo $(notdir $<)
+	$(bin2o)
+
+#---------------------------------------------------------------------------------
+# deko3d shaders: GLSL compiled by uam, the stage is taken from the file name
+# (name_vsh.glsl is a vertex shader, name_fsh.glsl a fragment shader)
+#---------------------------------------------------------------------------------
+%_vsh.dksh : %_vsh.glsl
+	@echo {vert} $(notdir $<)
+	@uam -s vert -o $@ $<
+
+%_fsh.dksh : %_fsh.glsl
+	@echo {frag} $(notdir $<)
+	@uam -s frag -o $@ $<
+
+%.dksh.o %_dksh.h : %.dksh
 	@echo $(notdir $<)
 	$(bin2o)
 
