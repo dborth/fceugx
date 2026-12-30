@@ -598,8 +598,8 @@ msgstr "Görseller"
 msgid "Artwork Folder"
 msgstr "Görsel Dizini"
 
-msgid "Aspect Ratio Correction"
-msgstr "En-Boy Oranı Düzeltmesi"
+msgid "Aspect Ratio"
+msgstr "En-Boy Oranı"
 
 msgid "Auto Snapshot"
 msgstr "Otomatik Enstantane"
@@ -1356,3 +1356,18 @@ msgstr "3. ve 4. oyuncular için Four Score gerekir."
 
 msgid "Turn on"
 msgstr "Aç"
+
+msgid "Stretch to Fit"
+msgstr "Uzat"
+
+msgid "Square Pixels"
+msgstr "Kare Pikseller"
+
+msgid "Pixel Perfect"
+msgstr "Piksel Mükemmel"
+
+msgid "Original"
+msgstr "Orijinal"
+
+msgid "TV Shape"
+msgstr "TV Biçimi"

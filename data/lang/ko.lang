@@ -649,8 +649,8 @@ msgstr "에뮬레이션"
 msgid "Output Mode"
 msgstr "출력 모드"
 
-msgid "Aspect Ratio Correction"
-msgstr "화면비 보정"
+msgid "Aspect Ratio"
+msgstr "화면비"
 
 msgid "Bilinear Filtering"
 msgstr "선형 필터링"
@@ -1356,3 +1356,18 @@ msgstr "플레이어 3과 4는 Four Score가 필요합니다."
 
 msgid "Turn on"
 msgstr "켜기"
+
+msgid "Stretch to Fit"
+msgstr "화면에 맞춤"
+
+msgid "Square Pixels"
+msgstr "정사각형 픽셀"
+
+msgid "Pixel Perfect"
+msgstr "픽셀 퍼펙트"
+
+msgid "Original"
+msgstr "원본"
+
+msgid "TV Shape"
+msgstr "TV 화면비"

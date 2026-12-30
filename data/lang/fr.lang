@@ -556,8 +556,8 @@ msgstr ""
 msgid "All 99 snapshot slots are in use. Delete one to make room."
 msgstr "Les 99 emplacements de sauvegarde d'état sont utilisés. Supprimez-en un pour faire de la place."
 
-msgid "Aspect Ratio Correction"
-msgstr "Correction du format d'image"
+msgid "Aspect Ratio"
+msgstr "Format d'image"
 
 msgid "Auto"
 msgstr "Auto"
@@ -1356,3 +1356,18 @@ msgstr "Les joueurs 3 et 4 ont besoin du Four Score."
 
 msgid "Turn on"
 msgstr "Activer"
+
+msgid "Stretch to Fit"
+msgstr "Étirer au ratio de l'écran"
+
+msgid "Square Pixels"
+msgstr "Pixels carrés"
+
+msgid "Pixel Perfect"
+msgstr "Pixel parfait"
+
+msgid "Original"
+msgstr "Original"
+
+msgid "TV Shape"
+msgstr "Format du téléviseur"

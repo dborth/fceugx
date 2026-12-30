@@ -3,6 +3,8 @@
 All notable changes to FCE Ultra GX are recorded here, newest first. For the current features and setup instructions, see [README.md](README.md).
 
 ## Unreleased
+* **Aspect Ratio** replaces Aspect Ratio Correction, with choices named for what you see: **Stretch to Fit**, **4:3**, **Square Pixels** and **Pixel Perfect** (both new; Pixel Perfect on Wii U, Switch and Linux)
+* GameCube / Wii: the picture’s shape now allows for how the video hardware scales it horizontally. GameCube has a new **TV Shape** setting for widescreen TVs
 * Fixed uneven gaps between the bars of the controller battery icons, on TVs most of all
 * **FDS disk switching on Switch, Wii U and SteamOS/Linux.** The disk switch button (L by default on most controllers) now changes disk sides. It only worked on GameCube and Wii
 * **The right controller for each game, automatically.** Loading a game plugs in the Zapper or Four Score it takes, when the game is in the built-in list or its header says so, and the Players screen shows only the places it has. **Automatic** in the Controller menu shows the choice; picking another lasts until a game is loaded again. Choosing NES Controllers yourself gives a second player a place, even in a game the list has as single-player

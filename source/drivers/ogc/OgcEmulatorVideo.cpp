@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <math.h>
 #include <ogc/texconv.h>
 #include <ogc/machine/processor.h>
 
@@ -23,6 +24,64 @@
 #include "../../menu/menu.h"
 #include "../../pad.h"
 #include "videofilters.h"
+
+/****************************************************************************
+ * IsWideTV
+ *
+ * The Wii has a system setting for the TV's shape; a GameCube has to be told
+ ***************************************************************************/
+static bool IsWideTV()
+{
+#ifdef HW_RVL
+	return CONF_GetAspectRatio() == CONF_ASPECT_16_9;
+#else
+	return EmuSettings.tvShape == TV_SHAPE_16_9;
+#endif
+}
+
+/****************************************************************************
+ * DisplayPixelAspect
+ *
+ * How wide one horizontal drawing unit is, relative to the height of one
+ * vertical unit, as the TV shows them. VI resamples the frame buffer to
+ * viWidth samples, and those are not square: a 4:3 picture is about 704 of
+ * them on a 480-line signal (702 on a 576-line one). TVs and video adapters
+ * vary, so this is close rather than exact.
+ ***************************************************************************/
+static float DisplayPixelAspect(const GXRModeObj *mode, float unitsW, float unitsH)
+{
+	const float sampleAspect = (mode->viTVMode >> 2) == VI_PAL ? 59.0f / 54.0f : 10.0f / 11.0f;
+	const float frameLines = mode->viHeight < 300 ? mode->viHeight * 2.0f : (float)mode->viHeight;
+	const float aspect = (mode->viWidth / unitsW) * sampleAspect / (frameLines / unitsH);
+	return IsWideTV() ? aspect * 4.0f / 3.0f : aspect;
+}
+
+/****************************************************************************
+ * FitPicture
+ *
+ * Half-extents of a picture of the given shape (width / height), halfHeight
+ * units tall, made smaller if that would not fit across the frame buffer.
+ * A width within 3% of the source's own is snapped to it, which gives each
+ * source column the same number of screen samples and avoids shimmer.
+ ***************************************************************************/
+static void FitPicture(const GXRModeObj *mode, float shape, float halfHeight, int sourceWidth, int *xscale, int *yscale)
+{
+	float width = halfHeight * shape / DisplayPixelAspect(mode, mode->fbWidth, mode->efbHeight);
+	const float maxWidth = mode->fbWidth / 2.0f;
+
+	if (width > maxWidth)
+	{
+		halfHeight *= maxWidth / width;
+		width = maxWidth;
+	}
+	else if (fabsf(width - sourceWidth) <= sourceWidth * 0.03f)
+	{
+		width = sourceWidth;
+	}
+
+	*xscale = (int)(width + 0.5f);
+	*yscale = (int)(halfHeight + 0.5f);
+}
 
 /*** 3D GX ***/
 #define TEX_WIDTH 512
@@ -405,12 +464,24 @@ void OgcEmulatorVideo::updateScaling()
 		yscale = vmode->efbHeight / 2;
 	}
 
-	if (EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_CORRECTION_16_9)
+	if (EmuSettings.videoAspectRatioCorrection != VIDEO_ASPECT_RATIO_STRETCH)
 	{
-		if(EmuSettings.videoMode == VIDEOMODE_ORIGINAL_240P)
-			xscale = (3*xscale)/4;
+		if (EmuSettings.videoMode == VIDEOMODE_ORIGINAL_240P)
+		{
+			// These modes have the original console's shape on a 4:3 TV
+			if (IsWideTV())
+				xscale = (3*xscale)/4;
+		}
 		else
-			xscale = NES_WIDTH; // match the original console's width for "widescreen" to prevent flickering
+		{
+			// Cropping only hides the edges here, so the whole frame sets the shape
+			const float shape = EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_4_3
+				? 4.0f / 3.0f : (float)NES_WIDTH / NES_HEIGHT;
+			int width, height;
+			FitPicture(vmode, shape, vmode->efbHeight / 2.0f, NES_WIDTH, &width, &height);
+			xscale = width;
+			yscale = height;
+		}
 	}
 
 	xscale *= EmuSettings.videoZoomHor;
@@ -1019,7 +1090,7 @@ void OgcEmulatorVideo::resetVideo()
 	{
 		rmode = videoDriver->findVideoMode();
 
-		if (EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_CORRECTION_16_9)
+		if (EmuSettings.videoAspectRatioCorrection != VIDEO_ASPECT_RATIO_STRETCH)
 			resetFbWidth(640, rmode);
 		else
 			resetFbWidth(512, rmode);

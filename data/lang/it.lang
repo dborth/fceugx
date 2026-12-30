@@ -565,8 +565,8 @@ msgstr ""
 msgid "Artwork Folder"
 msgstr "Cartella Artwork"
 
-msgid "Aspect Ratio Correction"
-msgstr "Correzione proporzioni"
+msgid "Aspect Ratio"
+msgstr "Proporzioni"
 
 msgid "Auto Snapshot"
 msgstr "Snapshot automatico"
@@ -1356,3 +1356,18 @@ msgstr "I giocatori 3 e 4 richiedono il Four Score."
 
 msgid "Turn on"
 msgstr "Attiva"
+
+msgid "Stretch to Fit"
+msgstr "Allunga per Adattare"
+
+msgid "Square Pixels"
+msgstr "Pixel quadrati"
+
+msgid "Pixel Perfect"
+msgstr "Pixel perfetto"
+
+msgid "Original"
+msgstr "Originale"
+
+msgid "TV Shape"
+msgstr "Formato TV"

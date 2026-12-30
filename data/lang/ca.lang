@@ -571,8 +571,8 @@ msgstr ""
 msgid "Artwork Folder"
 msgstr "Carpeta d'il·lustracions"
 
-msgid "Aspect Ratio Correction"
-msgstr "Correcció de la relació d'aspecte"
+msgid "Aspect Ratio"
+msgstr "Relació d'aspecte"
 
 msgid "Auto Snapshot"
 msgstr "Captura automàtica"
@@ -1356,3 +1356,18 @@ msgstr "Els jugadors 3 i 4 necessiten el Four Score."
 
 msgid "Turn on"
 msgstr "Activa"
+
+msgid "Stretch to Fit"
+msgstr "Estirar a mida"
+
+msgid "Square Pixels"
+msgstr "Píxels quadrats"
+
+msgid "Pixel Perfect"
+msgstr "Píxel perfecte"
+
+msgid "Original"
+msgstr "Original"
+
+msgid "TV Shape"
+msgstr "Format del televisor"

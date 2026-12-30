@@ -571,8 +571,8 @@ msgstr ""
 msgid "Artwork Folder"
 msgstr "Ordner f. Artwork"
 
-msgid "Aspect Ratio Correction"
-msgstr "Seitenverhältnis-Korrektur"
+msgid "Aspect Ratio"
+msgstr "Seitenverhältnis"
 
 msgid "Auto Snapshot"
 msgstr "Auto-Schnappschuss"
@@ -1356,3 +1356,18 @@ msgstr "Für Spieler 3 und 4 wird der Four Score benötigt."
 
 msgid "Turn on"
 msgstr "Einschalten"
+
+msgid "Stretch to Fit"
+msgstr "Strecken zum Einpassen"
+
+msgid "Square Pixels"
+msgstr "Quadratische Pixel"
+
+msgid "Pixel Perfect"
+msgstr "Pixelgenau"
+
+msgid "Original"
+msgstr "Original"
+
+msgid "TV Shape"
+msgstr "TV-Format"

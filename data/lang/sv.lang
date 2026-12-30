@@ -574,8 +574,8 @@ msgstr "Alla 99 platser för ögonblicksbilder är upptagna. Radera en för att 
 msgid "Archive contains too many files."
 msgstr "Arkivet innehåller för många filer."
 
-msgid "Aspect Ratio Correction"
-msgstr "Korrigering av bildformat"
+msgid "Aspect Ratio"
+msgstr "Bildformat"
 
 msgid "Auto"
 msgstr "Auto"
@@ -1356,3 +1356,18 @@ msgstr "Spelare 3 och 4 kräver Four Score."
 
 msgid "Turn on"
 msgstr "Slå på"
+
+msgid "Stretch to Fit"
+msgstr "Sträck ut bild för att matcha skärm"
+
+msgid "Square Pixels"
+msgstr "Kvadratiska pixlar"
+
+msgid "Pixel Perfect"
+msgstr "Pixelperfekt"
+
+msgid "Original"
+msgstr "Original"
+
+msgid "TV Shape"
+msgstr "TV-format"

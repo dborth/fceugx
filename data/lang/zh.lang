@@ -718,8 +718,8 @@ msgstr "全部 99 个快照位置均已占用。请删除一个以腾出空间�
 msgid "Archive contains too many files."
 msgstr "压缩文件中的文件过多。"
 
-msgid "Aspect Ratio Correction"
-msgstr "宽高比例校正"
+msgid "Aspect Ratio"
+msgstr "宽高比例"
 
 msgid "Auto Snapshot"
 msgstr "自动快照"
@@ -1356,3 +1356,18 @@ msgstr "玩家 3 和 4 需要 Four Score。"
 
 msgid "Turn on"
 msgstr "开启"
+
+msgid "Stretch to Fit"
+msgstr "适当的伸缩"
+
+msgid "Square Pixels"
+msgstr "方形像素"
+
+msgid "Pixel Perfect"
+msgstr "完美像素"
+
+msgid "Original"
+msgstr "原始"
+
+msgid "TV Shape"
+msgstr "电视比例"

@@ -598,8 +598,8 @@ msgstr "アートワーク"
 msgid "Artwork Folder"
 msgstr "アートワークフォルダ"
 
-msgid "Aspect Ratio Correction"
-msgstr "アスペクト比補正"
+msgid "Aspect Ratio"
+msgstr "アスペクト比"
 
 msgid "Auto Snapshot"
 msgstr "自動中断データ"
@@ -1356,3 +1356,18 @@ msgstr "プレイヤー3と4にはFour Scoreが必要です。"
 
 msgid "Turn on"
 msgstr "オンにする"
+
+msgid "Stretch to Fit"
+msgstr "適するよう伸縮"
+
+msgid "Square Pixels"
+msgstr "正方形ピクセル"
+
+msgid "Pixel Perfect"
+msgstr "ピクセルパーフェクト"
+
+msgid "Original"
+msgstr "オリジナル"
+
+msgid "TV Shape"
+msgstr "テレビの形"

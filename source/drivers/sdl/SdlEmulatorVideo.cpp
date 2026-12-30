@@ -7,6 +7,7 @@
  ***************************************************************************/
 #include <math.h>
 #include <string.h>
+#include <algorithm>
 #include "SdlEmulatorVideo.h"
 #include "SdlVideoDriver.h"
 #include "SdlUpscaleFilters.h"
@@ -79,15 +80,34 @@ void SdlEmulatorVideo::resetVideo()
 	// shape when the window is resized
 	const float tw = videoDriver->getView().width;
 	const float th = videoDriver->getView().height;
-	const bool correct = EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_CORRECTION_16_9;
+	const int ratio = EmuSettings.videoAspectRatioCorrection;
+	// Cropped edges are not part of the picture: the rest fills the game rect
+	const float visibleW = (float)(NES_WIDTH - (getBorderWidth() << 1));
+	const float visibleH = (float)(NES_HEIGHT - (getBorderHeight() << 1));
 
-	// Base size as a fraction of the canvas: full height, and either the
-	// full width or the width that gives a 4:3 picture on it
-	const float baseW = correct ? ((4.0f / 3.0f) * th / tw) : 1.0f;
-	const float baseH = 1.0f;
+	// Base size as a fraction of the screen
+	float baseW = 1.0f, baseH = 1.0f; // Stretch to Fit
 
-	frame.w = baseW * EmuSettings.videoZoomHor;
-	frame.h = baseH * EmuSettings.videoZoomVert;
+	if (ratio == VIDEO_ASPECT_RATIO_PIXEL_PERFECT)
+	{
+		// Largest whole scale that fits both axes (never below 1x). Zoom does not apply
+		const float scale = std::max(1.0f, std::min(floorf(tw / visibleW), floorf(th / visibleH)));
+		baseW = visibleW * scale / tw;
+		baseH = visibleH * scale / th;
+	}
+	else if (ratio != VIDEO_ASPECT_RATIO_STRETCH)
+	{
+		// Fit the picture inside the screen at its own aspect ratio
+		const float shape = ratio == VIDEO_ASPECT_RATIO_4_3 ? 4.0f / 3.0f : visibleW / visibleH;
+		if (tw / th > shape)
+			baseW = shape * th / tw;
+		else
+			baseH = tw / shape / th;
+	}
+
+	const bool zoom = ratio != VIDEO_ASPECT_RATIO_PIXEL_PERFECT;
+	frame.w = baseW * (zoom ? EmuSettings.videoZoomHor : 1.0f);
+	frame.h = baseH * (zoom ? EmuSettings.videoZoomVert : 1.0f);
 
 	// Centered, then shifted. The shift is saved in units of 1/640 by 1/480.
 	frame.x = (1.0f - frame.w) * 0.5f + (float)EmuSettings.videoXshift / 640.0f;

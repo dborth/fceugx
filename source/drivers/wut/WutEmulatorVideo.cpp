@@ -7,6 +7,8 @@
  ***************************************************************************/
 #include <coreinit/memdefaultheap.h>
 #include <gx2/mem.h>
+#include <algorithm>
+#include <math.h>
 #include <whb/gfx.h>
 
 #include "WutEmulatorVideo.h"
@@ -74,7 +76,10 @@ void WutEmulatorVideo::init(VideoDriver* driver)
  ***************************************************************************/
 void WutEmulatorVideo::resetVideo()
 {
-	const bool correct = EmuSettings.videoAspectRatioCorrection == VIDEO_ASPECT_RATIO_CORRECTION_16_9;
+	const int ratio = EmuSettings.videoAspectRatioCorrection;
+	// Cropped edges are not part of the picture: the rest fills the game rect
+	const float visibleW = (float)(NES_WIDTH - (getBorderWidth() << 1));
+	const float visibleH = (float)(NES_HEIGHT - (getBorderHeight() << 1));
 
 	for (int i = 0; i < OUTPUT_TARGET_COUNT; i++)
 	{
@@ -82,14 +87,30 @@ void WutEmulatorVideo::resetVideo()
 		const float tw = (float) videoDriver->getTargetWidth(target);
 		const float th = (float) videoDriver->getTargetHeight(target);
 
-		// Base size as a fraction of the target: full height, and either the
-		// full width or the width that gives a 4:3 picture on this target
-		const float baseW = correct ? ((4.0f / 3.0f) * th / tw) : 1.0f;
-		const float baseH = 1.0f;
-
 		FrameRect& r = frame[i];
-		r.w = baseW * EmuSettings.videoZoomHor;
-		r.h = baseH * EmuSettings.videoZoomVert;
+		// Base size as a fraction of the screen
+		float baseW = 1.0f, baseH = 1.0f; // Stretch to Fit
+
+		if (ratio == VIDEO_ASPECT_RATIO_PIXEL_PERFECT)
+		{
+			// Largest whole scale that fits both axes (never below 1x). Zoom does not apply
+			const float scale = std::max(1.0f, std::min(floorf(tw / visibleW), floorf(th / visibleH)));
+			baseW = visibleW * scale / tw;
+			baseH = visibleH * scale / th;
+		}
+		else if (ratio != VIDEO_ASPECT_RATIO_STRETCH)
+		{
+			// Fit the picture inside the screen at its own aspect ratio
+			const float shape = ratio == VIDEO_ASPECT_RATIO_4_3 ? 4.0f / 3.0f : visibleW / visibleH;
+			if (tw / th > shape)
+				baseW = shape * th / tw;
+			else
+				baseH = tw / shape / th;
+		}
+
+		const bool zoom = ratio != VIDEO_ASPECT_RATIO_PIXEL_PERFECT;
+		r.w = baseW * (zoom ? EmuSettings.videoZoomHor : 1.0f);
+		r.h = baseH * (zoom ? EmuSettings.videoZoomVert : 1.0f);
 
 		// Centered, then shifted. The shift is a fraction of the screen,
 		// so it means the same on every target.

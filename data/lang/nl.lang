@@ -556,8 +556,8 @@ msgstr "Artwork"
 msgid "Artwork Folder"
 msgstr "Artwork-map"
 
-msgid "Aspect Ratio Correction"
-msgstr "Correctie beeldverhouding"
+msgid "Aspect Ratio"
+msgstr "Beeldverhouding"
 
 msgid "Auto Snapshot"
 msgstr "Auto-snapshot"
@@ -1356,3 +1356,18 @@ msgstr "Voor spelers 3 en 4 is de Four Score nodig."
 
 msgid "Turn on"
 msgstr "Inschakelen"
+
+msgid "Stretch to Fit"
+msgstr "Uitrekken tot passend"
+
+msgid "Square Pixels"
+msgstr "Vierkante pixels"
+
+msgid "Pixel Perfect"
+msgstr "Pixelperfect"
+
+msgid "Original"
+msgstr "Origineel"
+
+msgid "TV Shape"
+msgstr "Tv-formaat"
