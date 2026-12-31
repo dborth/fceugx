@@ -20,6 +20,7 @@ All notable changes to FCE Ultra GX are recorded here, newest first. For the cur
 * The menu pointers take about a quarter of the memory they did
 * The Players screen is translated
 * Fixed longer translations being cut off or overlapping in the Controller menu, the button chooser and the Button Mappings heading
+* GameCube: the picture is now as wide on screen as on the Wii, with narrower borders at the sides
 
 ## 4.1.0 - December 24, 2026
 * **Nintendo Switch.** A native build for Switch, run from the Homebrew Menu, in handheld and docked mode with output up to 1080p. Menus, sound, saves, cheats, the game list, and storage (SD, up to three USB drives, and SMB network shares) all work as on the other versions, with the touch screen in the menus and the **ScaleFX** and **Sharp Bilinear** upscalers plus scanlines. Pro Controller, Joy-Con pairs, handheld mode and a single sideways Joy-Con each have their own button mappings, and the in-game menu opens with the right stick or L + R + +, since the Switch does not give applications the HOME button. Pressing HOME, sleeping the console, or closing the software saves first. Snapshots are interchangeable with the Wii, Wii U and GameCube versions. See [README.md](https://github.com/dborth/fceugx#switch).
