@@ -51,6 +51,12 @@ static float DisplayPixelAspect(float unitsW, float unitsH)
 	return screenShape * unitsH / unitsW;
 }
 
+// Lines that fill the screen
+static float ScreenLines(const GXRModeObj *mode)
+{
+	return (mode->viTVMode >> 2) == VI_PAL ? 576.0f : 480.0f;
+}
+
 /****************************************************************************
  * FitPicture
  *
@@ -479,11 +485,13 @@ void OgcEmulatorVideo::updateScaling()
 
 	updateFilterScale();
 
-	GXRModeObj *menu_vmode = videoDriver->findVideoMode();
+	GXRModeObj *menu_vmode = videoDriver->findMenuMode();
 
 	// 1. Compensate for progressive/interlaced physical line density
 	float viHeightAdjusted = (vmode->viHeight < 300) ? (vmode->viHeight * 2.0f) : (float)vmode->viHeight;
 	float menuViHeightAdjusted = (menu_vmode->viHeight < 300) ? (menu_vmode->viHeight * 2.0f) : (float)menu_vmode->viHeight;
+	// PAL has more lines to the screen than NTSC: count the game's in the menu's terms
+	viHeightAdjusted *= ScreenLines(menu_vmode) / ScreenLines(vmode);
 
 	// 2. Calculate physical fraction of the TV screen the hardware is utilizing
 	float physical_width_ratio = (float)vmode->viWidth / (float)menu_vmode->viWidth;
