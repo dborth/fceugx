@@ -286,6 +286,23 @@ void ResetControls(int consoleCtrl, int hardwareProfile)
 		btnmap[CTRL_ZAPPER][INPUT_HW_WIIMOTE][1] = INPUT_BTN_A; // insert coin
 	}
 
+	/*** Zapper : Nunchuk + Wiimote button mapping, the same buttons as the Wiimote alone ***/
+	if(consoleCtrl == -1 || (consoleCtrl == CTRL_ZAPPER && hardwareProfile == INPUT_HW_NUNCHUK))
+	{
+		btnmap[CTRL_ZAPPER][INPUT_HW_NUNCHUK][0] = INPUT_BTN_B; // shoot
+		btnmap[CTRL_ZAPPER][INPUT_HW_NUNCHUK][1] = INPUT_BTN_A; // insert coin
+	}
+
+	/*** Zapper : Classic, Pro Controller and GamePad button mapping (the stick, or the GamePad's touch screen, aims) ***/
+	for(uint32_t hw : { INPUT_HW_CLASSIC, INPUT_HW_WUPC, INPUT_HW_DRC })
+	{
+		if(consoleCtrl == -1 || (consoleCtrl == CTRL_ZAPPER && hardwareProfile == (int)hw))
+		{
+			btnmap[CTRL_ZAPPER][hw][0] = INPUT_BTN_A; // shoot
+			btnmap[CTRL_ZAPPER][hw][1] = INPUT_BTN_B; // insert coin
+		}
+	}
+
 	/*** Zapper : Switch controllers button mapping (the stick or touch aims) ***/
 	for(uint32_t hw : { INPUT_HW_SWITCH_PRO, INPUT_HW_SWITCH_JOYCONS, INPUT_HW_SWITCH_JOYCON_L, INPUT_HW_SWITCH_JOYCON_R })
 	{
