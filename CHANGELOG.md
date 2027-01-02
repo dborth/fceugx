@@ -4,6 +4,7 @@ All notable changes to FCE Ultra GX are recorded here, newest first. For the cur
 
 ## Unreleased
 * **The Zapper can be mapped on any controller.** Button Mappings offered only the Wiimote and GameCube controller; it now offers every controller the pad does, including the Wii U GamePad and Pro Controller. The GamePad, Pro Controller, Classic Controller and Nunchuk now have Zapper buttons by default: before, their buttons did nothing with it
+* Wii / Wii U: fixed the **Nunchuk + Wiimote** mapping using only C and Z, with the Wiimote’s buttons following the mapping for a Wiimote on its own (its D-pad turned sideways). With a Nunchuk plugged in, both halves now follow the Nunchuk mapping
 * **Aspect Ratio** replaces Aspect Ratio Correction, with choices named for what you see: **Stretch to Fit**, **4:3**, **Square Pixels** and **Pixel Perfect** (both new; Pixel Perfect on Wii U, Switch and Linux)
 * GameCube has a new **TV Shape** setting for widescreen TVs
 * Fixed uneven gaps between the bars of the controller battery icons, on TVs most of all

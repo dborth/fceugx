@@ -458,7 +458,8 @@ static bool DecodeZapper(unsigned short chan)
 		for (uint32_t hw = 0; hw < INPUT_HW_MAX; hw++)
 		{
 			if (!pad.hw_connected[hw]) continue;
-			uint32_t hw_held = pad.hw_buttons_h[hw];
+			if (hw == INPUT_HW_WIIMOTE && pad.hw_connected[INPUT_HW_NUNCHUK]) continue;
+			uint32_t hw_held = MappingProfileButtons(pad.hw_buttons_h, hw);
 
 			if (hw_held & btnmap[CTRL_ZAPPER][hw][0]) {
 				myzappers[z][2] |= 2; // Shoot
@@ -532,7 +533,8 @@ static unsigned char DecodeJoy(const InputPadData& pad, bool zapper_triggered)
 		for (uint32_t hw = 0; hw < INPUT_HW_MAX; hw++)
 		{
 			if (!pad.hw_connected[hw]) continue;
-			if (pad.hw_buttons_h[hw] & btnmap[CTRL_PAD][hw][i]) {
+			if (hw == INPUT_HW_WIIMOTE && pad.hw_connected[INPUT_HW_NUNCHUK]) continue;
+			if (MappingProfileButtons(pad.hw_buttons_h, hw) & btnmap[CTRL_PAD][hw][i]) {
 				button_pressed = true;
 				break;
 			}
